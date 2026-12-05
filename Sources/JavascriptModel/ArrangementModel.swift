@@ -78,6 +78,11 @@ public struct ArrangementModel: Equatable, Hashable, Codable, Sendable {
     /// These variables may be shared amongst many machines but cannot affect the outside world.
     public var globalVariables: String
 
+    /// The sub-arrangements local to this arrangement.
+    ///
+    /// These are instances of other arrangements that exist within the context of this arrangement.
+    public var subArrangements: [LLFSMReference]
+
     /// Initialise the arrangement from it's stored properties.
     /// - Parameters:
     ///   - clocks: The clocks used in this arrangement.
@@ -85,17 +90,20 @@ public struct ArrangementModel: Equatable, Hashable, Codable, Sendable {
     ///   - machines: The machines executing within the arrangement.
     ///   - globalVariables: The variables accessible to all machines within the arrangement but local to the
     /// arrangement.
+    ///   - subArrangements: The sub-arrangements local to this arrangement.
     @inlinable
     public init(
         clocks: [ClockModel],
         externalVariables: String,
         machines: [LLFSMReference],
-        globalVariables: String
+        globalVariables: String,
+        subArrangements: [LLFSMReference]
     ) {
         self.clocks = clocks
         self.externalVariables = externalVariables
         self.machines = machines
         self.globalVariables = globalVariables
+        self.subArrangements = subArrangements
     }
 
 }
