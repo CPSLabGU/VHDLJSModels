@@ -99,7 +99,7 @@ final class ArrangementModelTests: XCTestCase {
     ]
 
     /// The sub-arrangements in the arrangement.
-    let subArrangements = [
+    let arrangements = [
         LLFSMReference(
             name: "subArrangement0",
             path: "path/to/subArrangement0.arrangement",
@@ -113,7 +113,7 @@ final class ArrangementModelTests: XCTestCase {
         externalVariables: externalVariables,
         machines: machines,
         globalVariables: globalVariables,
-        subArrangements: subArrangements
+        arrangements: arrangements
     )
 
     /// Initialise the arrangement before every test.
@@ -123,7 +123,7 @@ final class ArrangementModelTests: XCTestCase {
             externalVariables: externalVariables,
             machines: machines,
             globalVariables: globalVariables,
-            subArrangements: subArrangements
+            arrangements: arrangements
         )
     }
 
@@ -133,7 +133,7 @@ final class ArrangementModelTests: XCTestCase {
         XCTAssertEqual(arrangement.externalVariables, externalVariables)
         XCTAssertEqual(arrangement.machines, machines)
         XCTAssertEqual(arrangement.globalVariables, globalVariables)
-        XCTAssertEqual(arrangement.subArrangements, subArrangements)
+        XCTAssertEqual(arrangement.arrangements, arrangements)
     }
 
     /// Test that the setters mutate the stored properties correctly.
@@ -144,7 +144,7 @@ final class ArrangementModelTests: XCTestCase {
         XCTAssertEqual(arrangement.externalVariables, externalVariables)
         XCTAssertEqual(arrangement.machines, machines)
         XCTAssertEqual(arrangement.globalVariables, globalVariables)
-        XCTAssertEqual(arrangement.subArrangements, subArrangements)
+        XCTAssertEqual(arrangement.arrangements, arrangements)
         let newExternalVariables = """
             x2: in std_logic;
             """
@@ -153,7 +153,7 @@ final class ArrangementModelTests: XCTestCase {
         XCTAssertEqual(arrangement.externalVariables, newExternalVariables)
         XCTAssertEqual(arrangement.machines, machines)
         XCTAssertEqual(arrangement.globalVariables, globalVariables)
-        XCTAssertEqual(arrangement.subArrangements, subArrangements)
+        XCTAssertEqual(arrangement.arrangements, arrangements)
         let newMachines = [
             LLFSMReference(
                 name: "machine2",
@@ -168,7 +168,7 @@ final class ArrangementModelTests: XCTestCase {
         XCTAssertEqual(arrangement.externalVariables, newExternalVariables)
         XCTAssertEqual(arrangement.machines, newMachines)
         XCTAssertEqual(arrangement.globalVariables, globalVariables)
-        XCTAssertEqual(arrangement.subArrangements, subArrangements)
+        XCTAssertEqual(arrangement.arrangements, arrangements)
         let newGlobalVariables = """
             signal z2: std_logic;
             """
@@ -177,7 +177,7 @@ final class ArrangementModelTests: XCTestCase {
         XCTAssertEqual(arrangement.externalVariables, newExternalVariables)
         XCTAssertEqual(arrangement.machines, newMachines)
         XCTAssertEqual(arrangement.globalVariables, newGlobalVariables)
-        XCTAssertEqual(arrangement.subArrangements, subArrangements)
+        XCTAssertEqual(arrangement.arrangements, arrangements)
     }
 
     // func testPrintModel() throws {

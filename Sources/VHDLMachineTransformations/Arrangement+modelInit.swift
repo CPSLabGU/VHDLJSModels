@@ -86,7 +86,7 @@ extension Arrangement {
             throw TransformationError.modelError(message: "Duplicate machine instances in arrangement.")
         }
         let machines = Dictionary(uniqueKeysWithValues: machineTuples)
-        let arrangementTuples = try model.subArrangements.map {
+        let arrangementTuples = try model.arrangements.map {
             let instance = try ArrangementInstance(reference: $0)
             let mapping = try ArrangementMapping(reference: $0, basePath: basePath)
             return (instance, mapping)

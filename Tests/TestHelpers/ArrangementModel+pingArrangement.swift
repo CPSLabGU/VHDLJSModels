@@ -81,7 +81,7 @@ extension ArrangementModel {
                 signal ping: std_logic;
                 signal pong: std_logic;
                 """,
-            subArrangements: []
+            arrangements: []
         )
     }
 
