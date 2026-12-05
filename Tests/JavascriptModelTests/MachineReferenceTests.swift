@@ -72,10 +72,10 @@ final class MachineReferenceTests: XCTestCase {
     let path = "path/to/machine0"
 
     /// The reference under test.
-    lazy var reference = MachineReference(name: "machine0", path: "path/to/machine0", mappings: mappings)
+    lazy var reference = LLFSMReference(name: "machine0", path: "path/to/machine0", mappings: mappings)
 
     override func setUp() {
-        reference = MachineReference(name: "machine0", path: "path/to/machine0", mappings: mappings)
+        reference = LLFSMReference(name: "machine0", path: "path/to/machine0", mappings: mappings)
     }
 
     /// Test stored properties are set correctly.

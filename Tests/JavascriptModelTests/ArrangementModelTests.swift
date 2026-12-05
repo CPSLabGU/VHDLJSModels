@@ -79,7 +79,7 @@ final class ArrangementModelTests: XCTestCase {
 
     /// The machines in the arrangement.
     let machines = [
-        MachineReference(
+        LLFSMReference(
             name: "machine0",
             path: "path/to/machine0.machine",
             mappings: [
@@ -88,7 +88,7 @@ final class ArrangementModelTests: XCTestCase {
                 VariableMapping(source: "clk", destination: "clk"),
             ]
         ),
-        MachineReference(
+        LLFSMReference(
             name: "machine1",
             path: "path/to/machine1.machine",
             mappings: [
@@ -141,7 +141,7 @@ final class ArrangementModelTests: XCTestCase {
         XCTAssertEqual(arrangement.machines, machines)
         XCTAssertEqual(arrangement.globalVariables, globalVariables)
         let newMachines = [
-            MachineReference(
+            LLFSMReference(
                 name: "machine2",
                 path: "path/to/machine2.machine",
                 mappings: [

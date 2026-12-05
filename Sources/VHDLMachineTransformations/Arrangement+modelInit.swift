@@ -76,7 +76,7 @@ extension Arrangement {
             throw TransformationError.modelError(message: "Arrangement must contain at least one machine.")
         }
         let machineTuples: [(MachineInstance, MachineMapping)] = try model.machines
-            .map { (reference: MachineReference) -> (MachineInstance, MachineMapping) in
+            .map { (reference: LLFSMReference) -> (MachineInstance, MachineMapping) in
                 let instance = try MachineInstance(reference: reference)
                 let mapping = try MachineMapping(reference: reference, basePath: basePath)
                 return (instance, mapping)
@@ -139,7 +139,7 @@ extension MachineInstance {
     /// Create a `MachineInstace` from its javascript model.
     /// - Parameter reference: The ``MachineReferece`` js model to convert.
     @inlinable
-    init(reference: MachineReference) throws {
+    init(reference: LLFSMReference) throws {
         let url = URL(fileURLWithPath: reference.path, isDirectory: true)
         let nameRaw = url.lastPathComponent
         guard nameRaw.hasSuffix(".machine") else {
@@ -170,7 +170,7 @@ extension MachineMapping {
     /// - Parameter reference: The ``MachineReferece`` js model to convert.
     /// - Parameter basePath: The path of the directory containing the arrangement folder.
     @inlinable
-    init(reference: MachineReference, basePath: URL? = nil) throws {
+    init(reference: LLFSMReference, basePath: URL? = nil) throws {
         let url = URL(fileURLWithPath: reference.path, isDirectory: true, relativeTo: basePath)
             .appendingPathComponent("model.json", isDirectory: false)
         let mappings: [VHDLMachines.VariableMapping] = try reference.mappings.map {
