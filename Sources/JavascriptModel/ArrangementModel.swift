@@ -71,7 +71,7 @@ public struct ArrangementModel: Equatable, Hashable, Codable, Sendable {
     public var externalVariables: String
 
     /// The machines executing within the arrangement, and the relavent variable mapping to each machine.
-    public var machines: [LLFSMReference]
+    public var machines: [MachineReference]
 
     /// The variables that are local to the arrangement.
     ///
@@ -81,7 +81,7 @@ public struct ArrangementModel: Equatable, Hashable, Codable, Sendable {
     /// The sub-arrangements local to this arrangement.
     ///
     /// These are instances of other arrangements that exist within the context of this arrangement.
-    public var subArrangements: [LLFSMReference]
+    public var subArrangements: [ArrangementReference]
 
     /// Initialise the arrangement from it's stored properties.
     /// - Parameters:
@@ -95,9 +95,9 @@ public struct ArrangementModel: Equatable, Hashable, Codable, Sendable {
     public init(
         clocks: [ClockModel],
         externalVariables: String,
-        machines: [LLFSMReference],
+        machines: [MachineReference],
         globalVariables: String,
-        subArrangements: [LLFSMReference]
+        subArrangements: [ArrangementReference]
     ) {
         self.clocks = clocks
         self.externalVariables = externalVariables
