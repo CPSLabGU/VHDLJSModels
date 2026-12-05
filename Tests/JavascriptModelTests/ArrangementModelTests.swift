@@ -55,10 +55,11 @@
 
 import Foundation
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Test class for ``ArrangementModel``.
-final class ArrangementModelTests: XCTestCase {
+@Suite
+struct ArrangementModelTests {
 
     /// The clocks in the arrangement.
     let clocks = [
@@ -108,17 +109,11 @@ final class ArrangementModelTests: XCTestCase {
     ]
 
     /// The arrangement under test.
-    lazy var arrangement = ArrangementModel(
-        clocks: clocks,
-        externalVariables: externalVariables,
-        machines: machines,
-        globalVariables: globalVariables,
-        arrangements: arrangements
-    )
+    var arrangement: ArrangementModel
 
     /// Initialise the arrangement before every test.
-    override func setUp() {
-        arrangement = ArrangementModel(
+    init() {
+        self.arrangement = ArrangementModel(
             clocks: clocks,
             externalVariables: externalVariables,
             machines: machines,
@@ -128,32 +123,34 @@ final class ArrangementModelTests: XCTestCase {
     }
 
     /// Test that the initialiser sets the stored properties correctly.
+    @Test
     func testInit() {
-        XCTAssertEqual(arrangement.clocks, clocks)
-        XCTAssertEqual(arrangement.externalVariables, externalVariables)
-        XCTAssertEqual(arrangement.machines, machines)
-        XCTAssertEqual(arrangement.globalVariables, globalVariables)
-        XCTAssertEqual(arrangement.arrangements, arrangements)
+        #expect(arrangement.clocks == clocks)
+        #expect(arrangement.externalVariables == externalVariables)
+        #expect(arrangement.machines == machines)
+        #expect(arrangement.globalVariables == globalVariables)
+        #expect(arrangement.arrangements == arrangements)
     }
 
     /// Test that the setters mutate the stored properties correctly.
-    func testSetters() {
+    @Test
+    mutating func testSetters() {
         let newClocks = [ClockModel(name: "clk3", frequency: "20 MHz")]
         arrangement.clocks = newClocks
-        XCTAssertEqual(arrangement.clocks, newClocks)
-        XCTAssertEqual(arrangement.externalVariables, externalVariables)
-        XCTAssertEqual(arrangement.machines, machines)
-        XCTAssertEqual(arrangement.globalVariables, globalVariables)
-        XCTAssertEqual(arrangement.arrangements, arrangements)
+        #expect(arrangement.clocks == newClocks)
+        #expect(arrangement.externalVariables == externalVariables)
+        #expect(arrangement.machines == machines)
+        #expect(arrangement.globalVariables == globalVariables)
+        #expect(arrangement.arrangements == arrangements)
         let newExternalVariables = """
             x2: in std_logic;
             """
         arrangement.externalVariables = newExternalVariables
-        XCTAssertEqual(arrangement.clocks, newClocks)
-        XCTAssertEqual(arrangement.externalVariables, newExternalVariables)
-        XCTAssertEqual(arrangement.machines, machines)
-        XCTAssertEqual(arrangement.globalVariables, globalVariables)
-        XCTAssertEqual(arrangement.arrangements, arrangements)
+        #expect(arrangement.clocks == newClocks)
+        #expect(arrangement.externalVariables == newExternalVariables)
+        #expect(arrangement.machines == machines)
+        #expect(arrangement.globalVariables == globalVariables)
+        #expect(arrangement.arrangements == arrangements)
         let newMachines = [
             LLFSMReference(
                 name: "machine2",
@@ -164,20 +161,20 @@ final class ArrangementModelTests: XCTestCase {
             )
         ]
         arrangement.machines = newMachines
-        XCTAssertEqual(arrangement.clocks, newClocks)
-        XCTAssertEqual(arrangement.externalVariables, newExternalVariables)
-        XCTAssertEqual(arrangement.machines, newMachines)
-        XCTAssertEqual(arrangement.globalVariables, globalVariables)
-        XCTAssertEqual(arrangement.arrangements, arrangements)
+        #expect(arrangement.clocks == newClocks)
+        #expect(arrangement.externalVariables == newExternalVariables)
+        #expect(arrangement.machines == newMachines)
+        #expect(arrangement.globalVariables == globalVariables)
+        #expect(arrangement.arrangements == arrangements)
         let newGlobalVariables = """
             signal z2: std_logic;
             """
         arrangement.globalVariables = newGlobalVariables
-        XCTAssertEqual(arrangement.clocks, newClocks)
-        XCTAssertEqual(arrangement.externalVariables, newExternalVariables)
-        XCTAssertEqual(arrangement.machines, newMachines)
-        XCTAssertEqual(arrangement.globalVariables, newGlobalVariables)
-        XCTAssertEqual(arrangement.arrangements, arrangements)
+        #expect(arrangement.clocks == newClocks)
+        #expect(arrangement.externalVariables == newExternalVariables)
+        #expect(arrangement.machines == newMachines)
+        #expect(arrangement.globalVariables == newGlobalVariables)
+        #expect(arrangement.arrangements == arrangements)
     }
 
     // func testPrintModel() throws {

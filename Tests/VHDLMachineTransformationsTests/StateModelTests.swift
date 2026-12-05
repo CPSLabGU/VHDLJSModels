@@ -55,13 +55,14 @@
 //
 
 import JavascriptModel
+import Testing
 import VHDLMachines
 @testable import VHDLMachineTransformations
 import VHDLParsing
-import XCTest
 
 /// Test class for ``StateModel`` extensions.
-final class StateModelTests: XCTestCase {
+@Suite
+struct StateModelTests {
 
     /// A layout of the state.
     let layout = StateLayout(position: Point2D(x: 10, y: 20), dimensions: Point2D(x: 200, y: 100))
@@ -75,42 +76,11 @@ final class StateModelTests: XCTestCase {
     let y = VariableName(rawValue: "y")!
 
     /// A state to convert.
-    lazy var state = State(
-        name: VariableName(rawValue: "state1")!,
-        actions: [
-            VariableName(rawValue: "OnEntry")!: .statement(
-                statement: .assignment(
-                    name: .variable(reference: .variable(name: x)),
-                    value: .literal(value: .bit(value: .high))
-                )
-            ),
-            VariableName(rawValue: "OnExit")!: .statement(
-                statement: .assignment(
-                    name: .variable(reference: .variable(name: y)),
-                    value: .literal(value: .bit(value: .low))
-                )
-            ),
-            VariableName(rawValue: "Internal")!: .statement(
-                statement: .assignment(
-                    name: .variable(reference: .variable(name: x)),
-                    value: .literal(value: .bit(value: .low))
-                )
-            ),
-        ],
-        signals: [
-            LocalSignal(type: .stdLogic, name: x),
-            LocalSignal(
-                type: .stdLogic,
-                name: y,
-                defaultValue: .literal(value: .bit(value: .high)),
-                comment: nil
-            ),
-        ],
-        externalVariables: [VariableName(rawValue: "extX")!, VariableName(rawValue: "extY")!]
-    )
+    var state: State
 
-    override func setUp() {
-        state = State(
+    /// Init.
+    init() {
+        self.state = State(
             name: VariableName(rawValue: "state1")!,
             actions: [
                 VariableName(rawValue: "OnEntry")!: .statement(
@@ -148,20 +118,20 @@ final class StateModelTests: XCTestCase {
     // swiftlint:enable force_unwrapping
 
     /// Test conversion from state.
+    @Test
     func testInit() {
         let model = StateModel(state: state, layout: layout)
-        XCTAssertEqual(model.name, "state1")
-        XCTAssertEqual(model.variables, "signal x: std_logic;\nsignal y: std_logic := '1';")
-        XCTAssertEqual(model.externalVariables, "extX\nextY")
-        XCTAssertEqual(
-            model.actions,
-            [
+        #expect(model.name == "state1")
+        #expect(model.variables == "signal x: std_logic;\nsignal y: std_logic := '1';")
+        #expect(model.externalVariables == "extX\nextY")
+        #expect(
+            model.actions == [
                 ActionModel(name: "Internal", code: "x <= '0';"),
                 ActionModel(name: "OnEntry", code: "x <= '1';"),
                 ActionModel(name: "OnExit", code: "y <= '0';"),
             ]
         )
-        XCTAssertEqual(model.layout, layout)
+        #expect(model.layout == layout)
     }
 
 }

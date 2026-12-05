@@ -55,10 +55,11 @@
 //
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Test class for ``MachineModel``.
-final class MachineModelTests: XCTestCase {
+@Suite
+struct MachineModelTests {
 
     /// The default states in the machine under test.
     let states = [
@@ -105,16 +106,7 @@ final class MachineModelTests: XCTestCase {
     ]
 
     /// The model under test.
-    lazy var model = MachineModel(
-        states: states,
-        externalVariables: "externals",
-        machineVariables: "machines",
-        includes: "includes",
-        transitions: transitions,
-        initialState: "state1",
-        suspendedState: "state2",
-        clocks: clocks
-    )
+    var model: MachineModel
 
     /// The JSON representation of the default model.
     let json = """
@@ -203,8 +195,8 @@ final class MachineModelTests: XCTestCase {
         """
 
     /// Reset the model before every test.
-    override func setUp() {
-        model = MachineModel(
+    init() {
+        self.model = MachineModel(
             states: states,
             externalVariables: "externals",
             machineVariables: "machines",
@@ -217,19 +209,21 @@ final class MachineModelTests: XCTestCase {
     }
 
     /// Test the init sets the stored properties correctly.
+    @Test
     func testInit() {
-        XCTAssertEqual(model.states, states)
-        XCTAssertEqual(model.externalVariables, "externals")
-        XCTAssertEqual(model.machineVariables, "machines")
-        XCTAssertEqual(model.includes, "includes")
-        XCTAssertEqual(model.transitions, transitions)
-        XCTAssertEqual(model.initialState, "state1")
-        XCTAssertEqual(model.suspendedState, "state2")
-        XCTAssertEqual(model.clocks, clocks)
+        #expect(model.states == states)
+        #expect(model.externalVariables == "externals")
+        #expect(model.machineVariables == "machines")
+        #expect(model.includes == "includes")
+        #expect(model.transitions == transitions)
+        #expect(model.initialState == "state1")
+        #expect(model.suspendedState == "state2")
+        #expect(model.clocks == clocks)
     }
 
     /// Test the state setter mutates the stored properties correctly.
-    func testStateSetter() {
+    @Test
+    mutating func testStateSetter() {
         let newStates = [
             StateModel(
                 name: "state3",
@@ -242,67 +236,69 @@ final class MachineModelTests: XCTestCase {
             )
         ]
         model.states = newStates
-        XCTAssertEqual(model.states, newStates)
-        XCTAssertEqual(model.externalVariables, "externals")
-        XCTAssertEqual(model.machineVariables, "machines")
-        XCTAssertEqual(model.includes, "includes")
-        XCTAssertEqual(model.transitions, transitions)
-        XCTAssertEqual(model.initialState, "state1")
-        XCTAssertEqual(model.suspendedState, "state2")
-        XCTAssertEqual(model.clocks, clocks)
+        #expect(model.states == newStates)
+        #expect(model.externalVariables == "externals")
+        #expect(model.machineVariables == "machines")
+        #expect(model.includes == "includes")
+        #expect(model.transitions == transitions)
+        #expect(model.initialState == "state1")
+        #expect(model.suspendedState == "state2")
+        #expect(model.clocks == clocks)
     }
 
     /// Test primitive setters function correctly.
-    func testPrimitveSetters() {
+    @Test
+    mutating func testPrimitveSetters() {
         model.externalVariables = "newExternals"
-        XCTAssertEqual(model.states, states)
-        XCTAssertEqual(model.externalVariables, "newExternals")
-        XCTAssertEqual(model.machineVariables, "machines")
-        XCTAssertEqual(model.includes, "includes")
-        XCTAssertEqual(model.transitions, transitions)
-        XCTAssertEqual(model.initialState, "state1")
-        XCTAssertEqual(model.suspendedState, "state2")
-        XCTAssertEqual(model.clocks, clocks)
+        #expect(model.states == states)
+        #expect(model.externalVariables == "newExternals")
+        #expect(model.machineVariables == "machines")
+        #expect(model.includes == "includes")
+        #expect(model.transitions == transitions)
+        #expect(model.initialState == "state1")
+        #expect(model.suspendedState == "state2")
+        #expect(model.clocks == clocks)
         model.machineVariables = "newMachines"
-        XCTAssertEqual(model.states, states)
-        XCTAssertEqual(model.externalVariables, "newExternals")
-        XCTAssertEqual(model.machineVariables, "newMachines")
-        XCTAssertEqual(model.includes, "includes")
-        XCTAssertEqual(model.transitions, transitions)
-        XCTAssertEqual(model.initialState, "state1")
-        XCTAssertEqual(model.suspendedState, "state2")
-        XCTAssertEqual(model.clocks, clocks)
+        #expect(model.states == states)
+        #expect(model.externalVariables == "newExternals")
+        #expect(model.machineVariables == "newMachines")
+        #expect(model.includes == "includes")
+        #expect(model.transitions == transitions)
+        #expect(model.initialState == "state1")
+        #expect(model.suspendedState == "state2")
+        #expect(model.clocks == clocks)
         model.includes = "newIncludes"
-        XCTAssertEqual(model.states, states)
-        XCTAssertEqual(model.externalVariables, "newExternals")
-        XCTAssertEqual(model.machineVariables, "newMachines")
-        XCTAssertEqual(model.includes, "newIncludes")
-        XCTAssertEqual(model.transitions, transitions)
-        XCTAssertEqual(model.initialState, "state1")
-        XCTAssertEqual(model.suspendedState, "state2")
-        XCTAssertEqual(model.clocks, clocks)
+        #expect(model.states == states)
+        #expect(model.externalVariables == "newExternals")
+        #expect(model.machineVariables == "newMachines")
+        #expect(model.includes == "newIncludes")
+        #expect(model.transitions == transitions)
+        #expect(model.initialState == "state1")
+        #expect(model.suspendedState == "state2")
+        #expect(model.clocks == clocks)
         model.initialState = "state3"
-        XCTAssertEqual(model.states, states)
-        XCTAssertEqual(model.externalVariables, "newExternals")
-        XCTAssertEqual(model.machineVariables, "newMachines")
-        XCTAssertEqual(model.includes, "newIncludes")
-        XCTAssertEqual(model.transitions, transitions)
-        XCTAssertEqual(model.initialState, "state3")
-        XCTAssertEqual(model.suspendedState, "state2")
-        XCTAssertEqual(model.clocks, clocks)
+        #expect(model.states == states)
+        #expect(model.externalVariables == "newExternals")
+        #expect(model.machineVariables == "newMachines")
+        #expect(model.includes == "newIncludes")
+        #expect(model.transitions == transitions)
+        #expect(model.initialState == "state3")
+        #expect(model.suspendedState == "state2")
+        #expect(model.clocks == clocks)
         model.suspendedState = "state4"
-        XCTAssertEqual(model.states, states)
-        XCTAssertEqual(model.externalVariables, "newExternals")
-        XCTAssertEqual(model.machineVariables, "newMachines")
-        XCTAssertEqual(model.includes, "newIncludes")
-        XCTAssertEqual(model.transitions, transitions)
-        XCTAssertEqual(model.initialState, "state3")
-        XCTAssertEqual(model.suspendedState, "state4")
-        XCTAssertEqual(model.clocks, clocks)
+        #expect(model.states == states)
+        #expect(model.externalVariables == "newExternals")
+        #expect(model.machineVariables == "newMachines")
+        #expect(model.includes == "newIncludes")
+        #expect(model.transitions == transitions)
+        #expect(model.initialState == "state3")
+        #expect(model.suspendedState == "state4")
+        #expect(model.clocks == clocks)
     }
 
     /// Test transition setter functions correctly.
-    func testTransitionSetters() {
+    @Test
+    mutating func testTransitionSetters() {
         let newTransitions = [
             TransitionModel(
                 source: "state3",
@@ -319,37 +315,39 @@ final class MachineModelTests: XCTestCase {
             )
         ]
         model.transitions = newTransitions
-        XCTAssertEqual(model.states, states)
-        XCTAssertEqual(model.externalVariables, "externals")
-        XCTAssertEqual(model.machineVariables, "machines")
-        XCTAssertEqual(model.includes, "includes")
-        XCTAssertEqual(model.transitions, newTransitions)
-        XCTAssertEqual(model.initialState, "state1")
-        XCTAssertEqual(model.suspendedState, "state2")
-        XCTAssertEqual(model.clocks, clocks)
+        #expect(model.states == states)
+        #expect(model.externalVariables == "externals")
+        #expect(model.machineVariables == "machines")
+        #expect(model.includes == "includes")
+        #expect(model.transitions == newTransitions)
+        #expect(model.initialState == "state1")
+        #expect(model.suspendedState == "state2")
+        #expect(model.clocks == clocks)
     }
 
     /// Check that the clock setter sets the clocks correctly.
-    func testClocksSetter() {
+    @Test
+    mutating func testClocksSetter() {
         let newClock = [
             ClockModel(name: "clk2", frequency: "200 MHz")
         ]
         model.clocks = newClock
-        XCTAssertEqual(model.states, states)
-        XCTAssertEqual(model.externalVariables, "externals")
-        XCTAssertEqual(model.machineVariables, "machines")
-        XCTAssertEqual(model.includes, "includes")
-        XCTAssertEqual(model.transitions, transitions)
-        XCTAssertEqual(model.initialState, "state1")
-        XCTAssertEqual(model.suspendedState, "state2")
-        XCTAssertEqual(model.clocks, newClock)
+        #expect(model.states == states)
+        #expect(model.externalVariables == "externals")
+        #expect(model.machineVariables == "machines")
+        #expect(model.includes == "includes")
+        #expect(model.transitions == transitions)
+        #expect(model.initialState == "state1")
+        #expect(model.suspendedState == "state2")
+        #expect(model.clocks == newClock)
     }
 
     /// Test that the machine model can be initialised from a JSON string.
+    @Test
     func testJSONInit() {
-        XCTAssertEqual(model, MachineModel(jsonString: json))
-        XCTAssertNil(MachineModel(jsonString: "{}"))
-        XCTAssertNil(MachineModel(jsonString: ""))
+        #expect(model == MachineModel(jsonString: json))
+        #expect(MachineModel(jsonString: "{}") == nil)
+        #expect(MachineModel(jsonString: "") == nil)
     }
 
 }

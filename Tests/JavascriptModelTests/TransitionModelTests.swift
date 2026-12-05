@@ -55,10 +55,11 @@
 //
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Test class for ``TransitionModel``.
-final class TransitionModelTests: XCTestCase {
+@Suite
+struct TransitionModelTests {
 
     /// A default layout of the transition.
     let layout0 = TransitionLayout(
@@ -81,6 +82,7 @@ final class TransitionModelTests: XCTestCase {
     )
 
     /// Test the init sets the stored properties correctly.
+    @Test
     func testInit() {
         let transition = TransitionModel(
             source: "source",
@@ -88,14 +90,15 @@ final class TransitionModelTests: XCTestCase {
             condition: "condition",
             layout: layout0
         )
-        XCTAssertEqual(transition.source, "source")
-        XCTAssertEqual(transition.target, "target")
-        XCTAssertEqual(transition.condition, "condition")
-        XCTAssertEqual(transition.layout, layout0)
+        #expect(transition.source == "source")
+        #expect(transition.target == "target")
+        #expect(transition.condition == "condition")
+        #expect(transition.layout == layout0)
     }
 
     /// Test the setters set the stored properties correctly.
-    func testSetters() {
+    @Test
+    mutating func testSetters() {
         var transition = TransitionModel(
             source: "source",
             target: "target",
@@ -103,25 +106,25 @@ final class TransitionModelTests: XCTestCase {
             layout: layout0
         )
         transition.source = "newSource"
-        XCTAssertEqual(transition.source, "newSource")
-        XCTAssertEqual(transition.target, "target")
-        XCTAssertEqual(transition.condition, "condition")
-        XCTAssertEqual(transition.layout, layout0)
+        #expect(transition.source == "newSource")
+        #expect(transition.target == "target")
+        #expect(transition.condition == "condition")
+        #expect(transition.layout == layout0)
         transition.target = "newTarget"
-        XCTAssertEqual(transition.source, "newSource")
-        XCTAssertEqual(transition.target, "newTarget")
-        XCTAssertEqual(transition.condition, "condition")
-        XCTAssertEqual(transition.layout, layout0)
+        #expect(transition.source == "newSource")
+        #expect(transition.target == "newTarget")
+        #expect(transition.condition == "condition")
+        #expect(transition.layout == layout0)
         transition.condition = "newCondition"
-        XCTAssertEqual(transition.source, "newSource")
-        XCTAssertEqual(transition.target, "newTarget")
-        XCTAssertEqual(transition.condition, "newCondition")
-        XCTAssertEqual(transition.layout, layout0)
+        #expect(transition.source == "newSource")
+        #expect(transition.target == "newTarget")
+        #expect(transition.condition == "newCondition")
+        #expect(transition.layout == layout0)
         transition.layout = layout1
-        XCTAssertEqual(transition.source, "newSource")
-        XCTAssertEqual(transition.target, "newTarget")
-        XCTAssertEqual(transition.condition, "newCondition")
-        XCTAssertEqual(transition.layout, layout1)
+        #expect(transition.source == "newSource")
+        #expect(transition.target == "newTarget")
+        #expect(transition.condition == "newCondition")
+        #expect(transition.layout == layout1)
     }
 
 }

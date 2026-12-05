@@ -54,33 +54,36 @@
 // Fifth Floor, Boston, MA  02110-1301, USA.
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Test class for ``VariableMapping``.
-final class VariableMappingTests: XCTestCase {
+@Suite
+struct VariableMappingTests {
 
     /// The unit under test.
-    var mapping = VariableMapping(source: "source", destination: "destination")
+    var mapping: VariableMapping
 
     /// Initialise the test data before every test.
-    override func setUp() {
-        mapping = VariableMapping(source: "source", destination: "destination")
+    init() {
+        self.mapping = VariableMapping(source: "source", destination: "destination")
     }
 
     /// Test that the init sets the stored properties correctly.
+    @Test
     func testInit() {
-        XCTAssertEqual(mapping.source, "source")
-        XCTAssertEqual(mapping.destination, "destination")
+        #expect(mapping.source == "source")
+        #expect(mapping.destination == "destination")
     }
 
     /// Test that the setters work correctly.
-    func testSetters() {
+    @Test
+    mutating func testSetters() {
         mapping.source = "new source"
-        XCTAssertEqual(mapping.source, "new source")
-        XCTAssertEqual(mapping.destination, "destination")
+        #expect(mapping.source == "new source")
+        #expect(mapping.destination == "destination")
         mapping.destination = "new destination"
-        XCTAssertEqual(mapping.source, "new source")
-        XCTAssertEqual(mapping.destination, "new destination")
+        #expect(mapping.source == "new source")
+        #expect(mapping.destination == "new destination")
     }
 
 }

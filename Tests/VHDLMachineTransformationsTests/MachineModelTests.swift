@@ -55,13 +55,14 @@
 //
 
 import JavascriptModel
+import Testing
 import VHDLMachines
 @testable import VHDLMachineTransformations
 import VHDLParsing
-import XCTest
 
 /// Test class for ``MachineModel`` extensions.
-final class MachineModelTests: XCTestCase {
+@Suite
+struct MachineModelTests {
 
     // swiftlint:disable force_unwrapping
 
@@ -128,72 +129,16 @@ final class MachineModelTests: XCTestCase {
     ]
 
     /// The expected machine.
-    lazy var machine = Machine(
-        actions: [VariableName(rawValue: "OnEntry")!, VariableName(rawValue: "OnExit")!],
-        includes: [
-            .library(value: VariableName(rawValue: "IEEE")!),
-            .include(
-                statement: UseStatement(
-                    nonEmptyComponents: [.module(name: VariableName(rawValue: "std_logic_1164")!), .all]
-                )!
-            ),
-        ],
-        externalSignals: [PortSignal(type: .stdLogic, name: VariableName(rawValue: "y")!, mode: .output)],
-        clocks: clocks,
-        drivingClock: 0,
-        machineSignals: [LocalSignal(type: .stdLogic, name: VariableName(rawValue: "x")!)],
-        isParameterised: false,
-        parameterSignals: [],
-        returnableSignals: [],
-        states: states,
-        transitions: transitions,
-        initialState: 0,
-        suspendedState: 1
-    )
+    var machine: Machine
 
     /// The expected model.
-    lazy var expected = MachineModel(
-        states: [
-            StateModel(
-                name: "state1",
-                variables: "signal s1_x: std_logic;",
-                externalVariables: "y",
-                actions: [
-                    ActionModel(name: "Internal", code: ""),
-                    ActionModel(name: "OnEntry", code: ""),
-                    ActionModel(name: "OnExit", code: "y <= s1_x;"),
-                ],
-                layout: stateLayouts[0]
-            ),
-            StateModel(
-                name: "state2",
-                variables: "signal s2_x: std_logic;",
-                externalVariables: "",
-                actions: [ActionModel(name: "OnEntry", code: "s2_x <= '0';")],
-                layout: stateLayouts[1]
-            ),
-        ],
-        externalVariables: "y: out std_logic;",
-        machineVariables: "signal x: std_logic;",
-        includes: "library IEEE;\nuse std_logic_1164.all;",
-        transitions: [
-            TransitionModel(
-                source: "state1",
-                target: "state2",
-                condition: "true",
-                layout: transitionLayouts[0]
-            )
-        ],
-        initialState: "state1",
-        suspendedState: "state2",
-        clocks: [ClockModel(name: "clk", frequency: "100 MHz")]
-    )
+    var expected: MachineModel
 
     // swiftlint:disable function_body_length
 
     /// Initialise machine before every test.
-    override func setUp() {
-        machine = Machine(
+    init() {
+        self.machine = Machine(
             actions: [VariableName(rawValue: "OnEntry")!, VariableName(rawValue: "OnExit")!],
             includes: [
                 .library(value: VariableName(rawValue: "IEEE")!),
@@ -215,7 +160,7 @@ final class MachineModelTests: XCTestCase {
             initialState: 0,
             suspendedState: 1
         )
-        expected = MachineModel(
+        self.expected = MachineModel(
             states: [
                 StateModel(
                     name: "state1",
@@ -262,24 +207,28 @@ final class MachineModelTests: XCTestCase {
     // swiftlint:enable force_unwrapping
 
     /// Test conversion functions correctly.
+    @Test
     func testConversionInit() throws {
         let model = try MachineModel(
             machine: machine,
             stateLayouts: stateLayouts,
             transitionLayouts: transitionLayouts
         )
-        XCTAssertEqual(model, expected)
+        #expect(model == expected)
     }
 
     /// Test conversion detects incorrect number of layouts.
+    @Test
     func testInvalidLayouts() {
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try MachineModel(machine: machine, stateLayouts: [], transitionLayouts: transitionLayouts)
-        )
-        XCTAssertThrowsError(
+        }
+        #expect(throws: (any Error).self) {
             try MachineModel(machine: machine, stateLayouts: stateLayouts, transitionLayouts: [])
-        )
-        XCTAssertThrowsError(try MachineModel(machine: machine, stateLayouts: [], transitionLayouts: []))
+        }
+        #expect(throws: (any Error).self) {
+            try MachineModel(machine: machine, stateLayouts: [], transitionLayouts: [])
+        }
     }
 
 }

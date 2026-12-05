@@ -55,27 +55,30 @@
 //
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Tests for the `ActionModel` model.
-final class ActionModelTests: XCTestCase {
+@Suite
+struct ActionModelTests {
 
     /// Test the `init` sets the stored values correctly.
+    @Test
     func testInit() {
         let action = ActionModel(name: "name", code: "code")
-        XCTAssertEqual(action.name, "name")
-        XCTAssertEqual(action.code, "code")
+        #expect(action.name == "name")
+        #expect(action.code == "code")
     }
 
     /// Test the setter mutates the stored properties correctly.
+    @Test
     func testSetter() {
         var action = ActionModel(name: "name", code: "code")
         action.name = "newName"
-        XCTAssertEqual(action.name, "newName")
-        XCTAssertEqual(action.code, "code")
+        #expect(action.name == "newName")
+        #expect(action.code == "code")
         action.code = "newCode"
-        XCTAssertEqual(action.name, "newName")
-        XCTAssertEqual(action.code, "newCode")
+        #expect(action.name == "newName")
+        #expect(action.code == "newCode")
     }
 
 }

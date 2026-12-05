@@ -55,13 +55,14 @@
 //
 
 import JavascriptModel
+import Testing
 import VHDLMachines
 @testable import VHDLMachineTransformations
 import VHDLParsing
-import XCTest
 
 /// Test class for ``ClockModel`` extensions.
-final class ClockModelTests: XCTestCase {
+@Suite
+struct ClockModelTests {
 
     // swiftlint:disable force_unwrapping
 
@@ -71,10 +72,11 @@ final class ClockModelTests: XCTestCase {
     // swiftlint:enable force_unwrapping
 
     /// Test the init creates the model correctly.
+    @Test
     func testInit() {
         let clockModel = ClockModel(clock: clock)
-        XCTAssertEqual(clockModel.name, "clk")
-        XCTAssertEqual(clockModel.frequency, "100 MHz")
+        #expect(clockModel.name == "clk")
+        #expect(clockModel.frequency == "100 MHz")
     }
 
 }

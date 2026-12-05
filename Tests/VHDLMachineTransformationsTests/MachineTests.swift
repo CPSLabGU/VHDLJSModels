@@ -55,13 +55,14 @@
 //
 
 import JavascriptModel
+import Testing
 import VHDLMachines
 @testable import VHDLMachineTransformations
 import VHDLParsing
-import XCTest
 
 /// Test class for `Machine` extensions.
-final class MachineTests: XCTestCase {
+@Suite
+struct MachineTests {
 
     /// The default states in the machine under test.
     let states = [
@@ -108,81 +109,18 @@ final class MachineTests: XCTestCase {
     ]
 
     /// The model under test.
-    lazy var model = MachineModel(
-        states: states,
-        externalVariables: "y: out std_logic;",
-        machineVariables: "signal x: std_logic;",
-        includes: "library IEEE;\nuse std_logic_1164.all;",
-        transitions: transitions,
-        initialState: "state1",
-        suspendedState: "state2",
-        clocks: clocks
-    )
+    var model: MachineModel
 
     // swiftlint:disable force_unwrapping
 
     /// The expected machine.
-    var expected = Machine(
-        actions: [
-            VariableName(rawValue: "Internal")!,
-            VariableName(rawValue: "OnEntry")!,
-            VariableName(rawValue: "OnExit")!,
-        ],
-        includes: [
-            .library(value: VariableName(rawValue: "IEEE")!),
-            .include(statement: UseStatement(rawValue: "use std_logic_1164.all;")!),
-        ],
-        externalSignals: [PortSignal(type: .stdLogic, name: VariableName(rawValue: "y")!, mode: .output)],
-        clocks: [Clock(name: VariableName(rawValue: "clk")!, frequency: 100, unit: .MHz)],
-        drivingClock: 0,
-        machineSignals: [LocalSignal(type: .stdLogic, name: VariableName(rawValue: "x")!)],
-        isParameterised: false,
-        parameterSignals: [],
-        returnableSignals: [],
-        states: [
-            State(
-                name: VariableName(rawValue: "state1")!,
-                actions: [
-                    VariableName(rawValue: "OnExit")!: .statement(
-                        statement: .assignment(
-                            name: .variable(reference: .variable(name: VariableName(rawValue: "y")!)),
-                            value: .reference(
-                                variable: .variable(
-                                    reference: .variable(name: VariableName(rawValue: "s1_x")!)
-                                )
-                            )
-                        )
-                    )
-                ],
-                signals: [LocalSignal(type: .stdLogic, name: VariableName(rawValue: "s1_x")!)],
-                externalVariables: [VariableName(rawValue: "y")!]
-            ),
-            State(
-                name: VariableName(rawValue: "state2")!,
-                actions: [
-                    VariableName(rawValue: "OnEntry")!: .statement(
-                        statement: .assignment(
-                            name: .variable(reference: .variable(name: VariableName(rawValue: "s2_x")!)),
-                            value: .literal(value: .bit(value: .low))
-                        )
-                    )
-                ],
-                signals: [LocalSignal(type: .stdLogic, name: VariableName(rawValue: "s2_x")!)],
-                externalVariables: []
-            ),
-        ],
-        transitions: [
-            Transition(condition: .conditional(condition: .literal(value: true)), source: 0, target: 1)
-        ],
-        initialState: 0,
-        suspendedState: 1
-    )
+    var expected: Machine
 
     // swiftlint:disable function_body_length
 
     /// Initialise the test properties before each test.
-    override func setUp() {
-        model = MachineModel(
+    init() {
+        self.model = MachineModel(
             states: states,
             externalVariables: "y: out std_logic;",
             machineVariables: "signal x: std_logic;",
@@ -192,7 +130,7 @@ final class MachineTests: XCTestCase {
             suspendedState: "state2",
             clocks: clocks
         )
-        expected = Machine(
+        self.expected = Machine(
             actions: [
                 VariableName(rawValue: "Internal")!,
                 VariableName(rawValue: "OnEntry")!,
@@ -254,63 +192,92 @@ final class MachineTests: XCTestCase {
     // swiftlint:enable force_unwrapping
 
     /// Test the model is converted correctly.
+    @Test
     func testConversionInit() throws {
-        XCTAssertEqual(try Machine(model: model), expected)
+        #expect(try Machine(model: model) == expected)
     }
 
     /// Test for incorrect actions.
-    func testInvalidActions() throws {
+    @Test
+    mutating func testInvalidActions() throws {
         model.states[0].actions = [ActionModel(name: "1 2 3", code: "null;")]
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.states[0].actions = [ActionModel(name: "OnExit", code: "invalid code")]
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
     }
 
     /// Test for invalid includes.
-    func testInvalidIncludes() throws {
+    @Test
+    mutating func testInvalidIncludes() throws {
         model.includes += "\ninvalid code;"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.includes = "This is invalid"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.includes = ""
         expected.includes = []
-        XCTAssertEqual(try Machine(model: model), expected)
+        #expect(try Machine(model: model) == expected)
     }
 
     /// Test for invalid machine variables.
-    func testInvalidMachineVariables() throws {
+    @Test
+    mutating func testInvalidMachineVariables() throws {
         model.machineVariables += "\ninvalid code;"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.machineVariables = "This is invalid"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.machineVariables = ""
         expected.machineSignals = []
-        XCTAssertEqual(try Machine(model: model), expected)
+        #expect(try Machine(model: model) == expected)
     }
 
     /// Test invalid external variables are detected.
-    func testInvalidExternals() throws {
+    @Test
+    mutating func testInvalidExternals() throws {
         model.externalVariables += "\ninvalid code;"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.externalVariables = "This is invalid"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.externalVariables = ""
         expected.externalSignals = []
-        XCTAssertEqual(try Machine(model: model), expected)
+        #expect(try Machine(model: model) == expected)
     }
 
     /// Test invalid clocks are detected.
-    func testInvalidClocks() {
+    @Test
+    mutating func testInvalidClocks() {
         model.clocks += [ClockModel(name: "invalid name", frequency: "100 Hz")]
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.clocks = [ClockModel(name: "clk", frequency: "Invalid freq")]
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.clocks = []
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
     }
 
     /// Test for invalid transitions.
-    func testInvalidTransitions() throws {
+    @Test
+    mutating func testInvalidTransitions() throws {
         model.transitions += [
             TransitionModel(
                 source: "state2",
@@ -326,49 +293,79 @@ final class MachineTests: XCTestCase {
                 )
             )
         ]
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.transitions = transitions
         model.transitions[0].source = "invalidState"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.transitions = []
         expected.transitions = []
-        XCTAssertEqual(try Machine(model: model), expected)
+        #expect(try Machine(model: model) == expected)
     }
 
     /// Test for invalid initial and suspended states.
-    func testInvalidInitialSuspended() {
+    @Test
+    mutating func testInvalidInitialSuspended() {
         var invalidInitial = model
         invalidInitial.states[0].name = "NotInitialState"
-        XCTAssertThrowsError(try Machine(model: invalidInitial))
+        #expect(throws: (any Error).self) {
+            try Machine(model: invalidInitial)
+        }
         invalidInitial.initialState = ""
-        XCTAssertThrowsError(try Machine(model: invalidInitial))
+        #expect(throws: (any Error).self) {
+            try Machine(model: invalidInitial)
+        }
         invalidInitial.initialState = "state3"
-        XCTAssertThrowsError(try Machine(model: invalidInitial))
+        #expect(throws: (any Error).self) {
+            try Machine(model: invalidInitial)
+        }
         var invalidSuspended = model
         invalidSuspended.states[0].name = "NotSuspendedState"
-        XCTAssertThrowsError(try Machine(model: invalidSuspended))
+        #expect(throws: (any Error).self) {
+            try Machine(model: invalidSuspended)
+        }
         invalidSuspended.suspendedState = ""
-        XCTAssertThrowsError(try Machine(model: invalidSuspended))
+        #expect(throws: (any Error).self) {
+            try Machine(model: invalidSuspended)
+        }
         invalidSuspended.suspendedState = "state3"
-        XCTAssertThrowsError(try Machine(model: invalidSuspended))
+        #expect(throws: (any Error).self) {
+            try Machine(model: invalidSuspended)
+        }
         model.suspendedState = nil
-        XCTAssertNoThrow(try Machine(model: model))
+        #expect(throws: Never.self) { try Machine(model: model) }
         model.suspendedState = "state3"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
     }
 
     /// Test for unique names.
-    func testUniqueNames() {
+    @Test
+    mutating func testUniqueNames() {
         model.clocks[0].name = "OnEntry"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.clocks[0].name = "x"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.clocks[0].name = "y"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.clocks[0].name = "s1_x"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
         model.clocks[0].name = "state1"
-        XCTAssertThrowsError(try Machine(model: model))
+        #expect(throws: (any Error).self) {
+            try Machine(model: model)
+        }
     }
 
 }

@@ -55,13 +55,14 @@
 //
 
 import JavascriptModel
+import Testing
 import VHDLMachines
 @testable import VHDLMachineTransformations
 import VHDLParsing
-import XCTest
 
 /// Test class for ``Transition`` extensions.
-final class TransitionTests: XCTestCase {
+@Suite
+struct TransitionTests {
 
     /// The model to convert.
     let model = TransitionModel(
@@ -89,6 +90,7 @@ final class TransitionTests: XCTestCase {
     // swiftlint:enable force_unwrapping
 
     /// Test the conversion from a model to a transition.
+    @Test
     func testModelConversion() throws {
         let transition = try Transition(model: model, states: states)
         let expected = Transition(
@@ -96,20 +98,21 @@ final class TransitionTests: XCTestCase {
             source: 0,
             target: 1
         )
-        XCTAssertEqual(transition, expected)
+        #expect(transition == expected)
     }
 
     /// Test invalid model.
+    @Test
     func testInvalidModel() throws {
         var model = model
         var model2 = model
         var model3 = model
         model.condition = "1 + 2"
-        XCTAssertThrowsError(try Transition(model: model, states: states))
+        #expect(throws: (any Error).self) { try Transition(model: model, states: states) }
         model2.source = "state3"
-        XCTAssertThrowsError(try Transition(model: model2, states: states))
+        #expect(throws: (any Error).self) { try Transition(model: model2, states: states) }
         model3.target = "state 2"
-        XCTAssertThrowsError(try Transition(model: model3, states: states))
+        #expect(throws: (any Error).self) { try Transition(model: model3, states: states) }
     }
 
 }

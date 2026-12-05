@@ -54,10 +54,11 @@
 // Fifth Floor, Boston, MA  02110-1301, USA.
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Test class for ``MachineReference``.
-final class MachineReferenceTests: XCTestCase {
+@Suite
+struct MachineReferenceTests {
 
     /// The variable mappings.
     let mappings = [
@@ -72,37 +73,40 @@ final class MachineReferenceTests: XCTestCase {
     let path = "path/to/machine0"
 
     /// The reference under test.
-    lazy var reference = LLFSMReference(name: "machine0", path: "path/to/machine0", mappings: mappings)
+    var reference: LLFSMReference
 
-    override func setUp() {
-        reference = LLFSMReference(name: "machine0", path: "path/to/machine0", mappings: mappings)
+    /// init.
+    init() {
+        self.reference = LLFSMReference(name: "machine0", path: "path/to/machine0", mappings: mappings)
     }
 
     /// Test stored properties are set correctly.
+    @Test
     func testInit() {
-        XCTAssertEqual(reference.name, machineName)
-        XCTAssertEqual(reference.path, path)
-        XCTAssertEqual(reference.mappings, mappings)
+        #expect(reference.name == machineName)
+        #expect(reference.path == path)
+        #expect(reference.mappings == mappings)
     }
 
     /// Test the setters work correctly.
-    func testSetters() {
+    @Test
+    mutating func testSetters() {
         reference.name = "machine1"
-        XCTAssertEqual(reference.name, "machine1")
-        XCTAssertEqual(reference.path, path)
-        XCTAssertEqual(reference.mappings, mappings)
+        #expect(reference.name == "machine1")
+        #expect(reference.path == path)
+        #expect(reference.mappings == mappings)
         reference.path = "path/to/machine1"
-        XCTAssertEqual(reference.name, "machine1")
-        XCTAssertEqual(reference.path, "path/to/machine1")
-        XCTAssertEqual(reference.mappings, mappings)
+        #expect(reference.name == "machine1")
+        #expect(reference.path == "path/to/machine1")
+        #expect(reference.mappings == mappings)
         let newMappings = [
             VariableMapping(source: "source2", destination: "destination2"),
             VariableMapping(source: "source3", destination: "destination3"),
         ]
         reference.mappings = newMappings
-        XCTAssertEqual(reference.name, "machine1")
-        XCTAssertEqual(reference.path, "path/to/machine1")
-        XCTAssertEqual(reference.mappings, newMappings)
+        #expect(reference.name == "machine1")
+        #expect(reference.path == "path/to/machine1")
+        #expect(reference.mappings == newMappings)
     }
 
 }
