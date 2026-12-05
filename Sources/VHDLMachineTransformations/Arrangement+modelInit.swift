@@ -76,15 +76,36 @@ extension Arrangement {
             throw TransformationError.modelError(message: "Arrangement must contain at least one machine.")
         }
         let machineTuples: [(MachineInstance, MachineMapping)] = try model.machines
-            .map { (reference: MachineReference) -> (MachineInstance, MachineMapping) in
+            .map { (reference: LLFSMReference) -> (MachineInstance, MachineMapping) in
                 let instance = try MachineInstance(reference: reference)
                 let mapping = try MachineMapping(reference: reference, basePath: basePath)
                 return (instance, mapping)
             }
-        guard machineTuples.count == Set(machineTuples.map { $0.0 }).count else {
+        let machineInstances = Set(machineTuples.map { $0.0 })
+        guard machineTuples.count == machineInstances.count else {
             throw TransformationError.modelError(message: "Duplicate machine instances in arrangement.")
         }
         let machines = Dictionary(uniqueKeysWithValues: machineTuples)
+        let arrangementTuples = try model.arrangements.map {
+            let instance = try ArrangementInstance(reference: $0)
+            let mapping = try ArrangementMapping(reference: $0, basePath: basePath)
+            return (instance, mapping)
+        }
+        let arrangementInstances = Set(arrangementTuples.map { $0.0 })
+        guard arrangementTuples.count == arrangementInstances.count else {
+            throw TransformationError.modelError(
+                message: "Duplicate sub-arrangement instances in arrangement."
+            )
+        }
+        guard
+            machineInstances.union(arrangementInstances).count == machineInstances.count
+                + arrangementInstances.count
+        else {
+            throw TransformationError.modelError(
+                message: "Duplicate instances between machines and sub-arrangements in arrangement."
+            )
+        }
+        let subArrangements = Dictionary(uniqueKeysWithValues: arrangementTuples)
         let externalsRaw = model.externalVariables.components(separatedBy: ";")
             .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         let externalSignals = try externalsRaw.map {
@@ -121,7 +142,8 @@ extension Arrangement {
                 mappings: machines,
                 externalSignals: externalSignals,
                 signals: localSignals,
-                clocks: clocks
+                clocks: clocks,
+                arrangements: subArrangements
             )
         else {
             throw TransformationError.modelError(message: "Invalid arrangement model.")
@@ -134,12 +156,12 @@ extension Arrangement {
 }
 
 /// Add init from javascript model.
-extension MachineInstance {
+extension LLFSMInstance {
 
-    /// Create a `MachineInstace` from its javascript model.
-    /// - Parameter reference: The ``MachineReferece`` js model to convert.
+    /// Create a `LLFSMInstance` from its javascript model.
+    /// - Parameter reference: The ``LLFSMReference`` js model to convert.
     @inlinable
-    init(reference: MachineReference) throws {
+    init(reference: LLFSMReference) throws {
         let url = URL(fileURLWithPath: reference.path, isDirectory: true)
         let nameRaw = url.lastPathComponent
         guard nameRaw.hasSuffix(".machine") else {
@@ -170,7 +192,7 @@ extension MachineMapping {
     /// - Parameter reference: The ``MachineReferece`` js model to convert.
     /// - Parameter basePath: The path of the directory containing the arrangement folder.
     @inlinable
-    init(reference: MachineReference, basePath: URL? = nil) throws {
+    init(reference: LLFSMReference, basePath: URL? = nil) throws {
         let url = URL(fileURLWithPath: reference.path, isDirectory: true, relativeTo: basePath)
             .appendingPathComponent("model.json", isDirectory: false)
         let mappings: [VHDLMachines.VariableMapping] = try reference.mappings.map {
@@ -181,6 +203,30 @@ extension MachineMapping {
         let machine = try Machine(model: machineModel)
         guard let mapping = MachineMapping(machine: machine, with: mappings) else {
             throw TransformationError.parseError(message: "Invalid machine mapping in arrangement.")
+        }
+        self = mapping
+    }
+
+}
+
+/// Add init from js model.
+extension ArrangementMapping {
+
+    /// Create an `ArrangementMapping` from its javascript model.
+    /// - Parameter reference: The ``LLFSMReference`` js model to convert.
+    /// - Parameter basePath: The path of the directory containing the arrangement folder.
+    @inlinable
+    init(reference: LLFSMReference, basePath: URL? = nil) throws {
+        let url = URL(fileURLWithPath: reference.path, isDirectory: true, relativeTo: basePath)
+            .appendingPathComponent("model.json", isDirectory: false)
+        let mappings: [VHDLMachines.VariableMapping] = try reference.mappings.map {
+            try VHDLMachines.VariableMapping(mapping: $0)
+        }
+        let data = try Data(contentsOf: url)
+        let arrangementModel = try JSONDecoder().decode(ArrangementModel.self, from: data)
+        let arrangement = try Arrangement(model: arrangementModel)
+        guard let mapping = ArrangementMapping(arrangement: arrangement, with: mappings) else {
+            throw TransformationError.parseError(message: "Invalid arrangement mapping in arrangement.")
         }
         self = mapping
     }

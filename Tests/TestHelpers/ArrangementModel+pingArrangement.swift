@@ -67,7 +67,7 @@ extension ArrangementModel {
             clocks: [ClockModel(name: "clk", frequency: "125 MHz")],
             externalVariables: "externalPing: out std_logic; externalPong: out std_logic;",
             machines: [
-                MachineReference(
+                LLFSMReference(
                     name: "PingMachine_inst",
                     path: path.path,
                     mappings: [
@@ -80,7 +80,8 @@ extension ArrangementModel {
             globalVariables: """
                 signal ping: std_logic;
                 signal pong: std_logic;
-                """
+                """,
+            arrangements: []
         )
     }
 
