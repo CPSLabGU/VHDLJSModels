@@ -164,9 +164,9 @@ extension LLFSMInstance {
     init(reference: LLFSMReference) throws {
         let url = URL(fileURLWithPath: reference.path, isDirectory: true)
         let nameRaw = url.lastPathComponent
-        guard nameRaw.hasSuffix(".machine") else {
+        guard nameRaw.hasSuffix(".machine") || nameRaw.hasSuffix(".arrangement") else {
             throw TransformationError.parseError(
-                message: "Machine paths must end with .machine: \(nameRaw)"
+                message: "Paths must end with .machine or .arrangement: \(nameRaw)"
             )
         }
         guard let name = VariableName(rawValue: reference.name) else {
@@ -174,10 +174,11 @@ extension LLFSMInstance {
                 message: "Invalid reference name \(reference.name) in arrangement."
             )
         }
-        let machineName = String(nameRaw.dropLast(8))
-        guard let type = VariableName(rawValue: machineName) else {
+        let typeName =
+            nameRaw.hasSuffix(".machine") ? String(nameRaw.dropLast(8)) : String(nameRaw.dropLast(12))
+        guard let type = VariableName(rawValue: typeName) else {
             throw TransformationError.parseError(
-                message: "Invalid machine name \(machineName) in arrangement."
+                message: "Invalid type \(typeName) in arrangement."
             )
         }
         self.init(name: name, type: type)
