@@ -55,13 +55,14 @@
 //
 
 import JavascriptModel
+import Testing
 import VHDLMachines
 @testable import VHDLMachineTransformations
 import VHDLParsing
-import XCTest
 
 /// Test class for ``ActionModel`` extensions.
-final class ActionModelTests: XCTestCase {
+@Suite
+struct ActionModelTests {
 
     // swiftlint:disable force_unwrapping
 
@@ -74,10 +75,11 @@ final class ActionModelTests: XCTestCase {
     let code = SynchronousBlock.statement(statement: .null)
 
     /// Test the conversion is correct.
+    @Test
     func testInit() {
         let model = ActionModel(name: actionName, code: code)
-        XCTAssertEqual(model.name, "OnEntry")
-        XCTAssertEqual(model.code, "null;")
+        #expect(model.name == "OnEntry")
+        #expect(model.code == "null;")
     }
 
 }

@@ -55,10 +55,11 @@
 //
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Test class for ``StateLayout``.
-final class StateLayoutTests: XCTestCase {
+@Suite
+struct StateLayoutTests {
 
     /// A point at (0,0).
     let point0 = Point2D(x: 0, y: 0)
@@ -70,21 +71,23 @@ final class StateLayoutTests: XCTestCase {
     let point2 = Point2D(x: 2, y: 2)
 
     /// Test the init sets the stored properties correctly.
+    @Test
     func testInit() {
         let layout = StateLayout(position: point0, dimensions: point1)
-        XCTAssertEqual(layout.position, point0)
-        XCTAssertEqual(layout.dimensions, point1)
+        #expect(layout.position == point0)
+        #expect(layout.dimensions == point1)
     }
 
     /// Test the setters set the stored properties correctly.
-    func testSetters() {
+    @Test
+    mutating func testSetters() {
         var layout = StateLayout(position: point0, dimensions: point1)
         layout.position = point2
-        XCTAssertEqual(layout.position, point2)
-        XCTAssertEqual(layout.dimensions, point1)
+        #expect(layout.position == point2)
+        #expect(layout.dimensions == point1)
         layout.dimensions = point0
-        XCTAssertEqual(layout.position, point2)
-        XCTAssertEqual(layout.dimensions, point0)
+        #expect(layout.position == point2)
+        #expect(layout.dimensions == point0)
     }
 
 }

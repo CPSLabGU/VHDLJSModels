@@ -56,8 +56,10 @@
 import Foundation
 import JavascriptModel
 import TestHelpers
+import Testing
 
 /// Helper class for testing in the `VHDLMachinesTransformations` target.
+@Suite
 class TransformationsFileTester: FileTester {
 
     /// The path to the `machines` folder within the `VHDLMachinesTransformationsTests` target.
@@ -71,8 +73,8 @@ class TransformationsFileTester: FileTester {
     }
 
     /// Create the machines directory before each test.
-    override func setUp() {
-        super.setUp()
+    override init() {
+        super.init()
         if !manager.fileExists(atPath: machinesDirectory.path) {
             try? manager.createDirectory(
                 at: machinesDirectory,
@@ -94,8 +96,7 @@ class TransformationsFileTester: FileTester {
     }
 
     /// Remove the machines directory before each test.
-    override func tearDown() {
-        super.tearDown()
+    deinit {
         try? manager.removeItem(at: machinesDirectory)
         try? manager.createDirectory(
             at: machinesDirectory,

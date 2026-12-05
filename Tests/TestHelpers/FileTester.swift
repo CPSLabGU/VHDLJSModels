@@ -54,10 +54,9 @@
 // Fifth Floor, Boston, MA  02110-1301, USA.
 
 import Foundation
-import XCTest
 
 /// Add helper methods for testing files.
-open class FileTester: XCTestCase {
+open class FileTester {
 
     /// A `JSON` encoder.
     public let encoder = JSONEncoder()
@@ -87,5 +86,8 @@ open class FileTester: XCTestCase {
     public var transformationsDirectory: URL {
         testsDirectory.appendingPathComponent("VHDLMachineTransformationsTests", isDirectory: true)
     }
+
+    /// Default init.
+    public init() {}
 
 }

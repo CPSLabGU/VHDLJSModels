@@ -55,64 +55,68 @@
 //
 
 import JavascriptModel
+import Testing
 import VHDLMachines
 @testable import VHDLMachineTransformations
 import VHDLParsing
-import XCTest
 
 /// Test class for `Clock` extensions.
-final class ClockTests: XCTestCase {
+@Suite
+struct ClockTests {
 
     /// A model to use in the tests.
-    var model = ClockModel(name: "clk", frequency: "100 MHz")
+    var model: ClockModel
 
     /// Initialise test variables before each test.
-    override func setUp() {
-        model = ClockModel(name: "clk", frequency: "100 MHz")
+    init() {
+        self.model = ClockModel(name: "clk", frequency: "100 MHz")
     }
 
     /// Test the init parses the model correctly.
-    func testModelIsParsedCorrectly() throws {
+    @Test
+    mutating func testModelIsParsedCorrectly() throws {
         // swiftlint:disable:next force_unwrapping
         let clk = VariableName(rawValue: "clk")!
         let expected = Clock(name: clk, frequency: 100, unit: .MHz)
-        XCTAssertEqual(expected, try Clock(model: model))
+        #expect(try Clock(model: model) == expected)
         model.frequency = "100MHz"
-        XCTAssertEqual(expected, try Clock(model: model))
+        #expect(try Clock(model: model) == expected)
         model.frequency = "100Hz"
         let expected2 = Clock(name: clk, frequency: 100, unit: .Hz)
-        XCTAssertEqual(expected2, try Clock(model: model))
+        #expect(try Clock(model: model) == expected2)
         model.frequency = "100 Hz"
-        XCTAssertEqual(expected2, try Clock(model: model))
+        #expect(try Clock(model: model) == expected2)
         model.frequency = "1Hz"
         let expected3 = Clock(name: clk, frequency: 1, unit: .Hz)
-        XCTAssertEqual(expected3, try Clock(model: model))
+        #expect(try Clock(model: model) == expected3)
         model.frequency = "1 Hz"
-        XCTAssertEqual(expected3, try Clock(model: model))
+        #expect(try Clock(model: model) == expected3)
     }
 
     /// Test init fails for invalid name in model.
-    func testInvalidName() {
+    @Test
+    mutating func testInvalidName() {
         model.name = "c l k"
-        XCTAssertThrowsError(try Clock(model: model))
+        #expect(throws: (any Error).self) { try Clock(model: model) }
         model.name = ""
-        XCTAssertThrowsError(try Clock(model: model))
+        #expect(throws: (any Error).self) { try Clock(model: model) }
         model.name = "   "
-        XCTAssertThrowsError(try Clock(model: model))
+        #expect(throws: (any Error).self) { try Clock(model: model) }
     }
 
     /// Test init fails for invalid frequency.
-    func testInvalidFrequency() {
+    @Test
+    mutating func testInvalidFrequency() {
         model.frequency = ""
-        XCTAssertThrowsError(try Clock(model: model))
+        #expect(throws: (any Error).self) { try Clock(model: model) }
         model.frequency = "10"
-        XCTAssertThrowsError(try Clock(model: model))
+        #expect(throws: (any Error).self) { try Clock(model: model) }
         model.frequency = "Hz"
-        XCTAssertThrowsError(try Clock(model: model))
+        #expect(throws: (any Error).self) { try Clock(model: model) }
         model.frequency = "THz"
-        XCTAssertThrowsError(try Clock(model: model))
+        #expect(throws: (any Error).self) { try Clock(model: model) }
         model.frequency = "1   1"
-        XCTAssertThrowsError(try Clock(model: model))
+        #expect(throws: (any Error).self) { try Clock(model: model) }
     }
 
 }

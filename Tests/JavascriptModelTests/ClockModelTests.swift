@@ -55,10 +55,11 @@
 //
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Test class for ``ClockModel``.
-final class ClockModelTests: XCTestCase {
+@Suite
+struct ClockModelTests {
 
     /// The name of the clock under test.
     let clkName = "clk"
@@ -67,21 +68,23 @@ final class ClockModelTests: XCTestCase {
     let frequency = "100 MHz"
 
     /// Test the init sets the stored properties correctly.
+    @Test
     func testInit() {
         let clock = ClockModel(name: clkName, frequency: frequency)
-        XCTAssertEqual(clock.name, clkName)
-        XCTAssertEqual(clock.frequency, frequency)
+        #expect(clock.name == clkName)
+        #expect(clock.frequency == frequency)
     }
 
     /// Test the setters set the stored properties correctly.
+    @Test
     func testSetters() {
         var clock = ClockModel(name: clkName, frequency: frequency)
         clock.name = "newName"
-        XCTAssertEqual(clock.name, "newName")
-        XCTAssertEqual(clock.frequency, frequency)
+        #expect(clock.name == "newName")
+        #expect(clock.frequency == frequency)
         clock.frequency = "200 MHz"
-        XCTAssertEqual(clock.name, "newName")
-        XCTAssertEqual(clock.frequency, "200 MHz")
+        #expect(clock.name == "newName")
+        #expect(clock.frequency == "200 MHz")
     }
 
 }

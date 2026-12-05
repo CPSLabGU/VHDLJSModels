@@ -55,10 +55,11 @@
 //
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Test class for ``TransitionLayout``.
-final class TransitionLayoutTests: XCTestCase {
+@Suite
+struct TransitionLayoutTests {
 
     /// The default path of the transition under test.
     let path = BezierPath(
@@ -69,12 +70,14 @@ final class TransitionLayoutTests: XCTestCase {
     )
 
     /// Test `init` sets stored properties correctly.
+    @Test
     func testInit() {
         let layout = TransitionLayout(path: path)
-        XCTAssertEqual(layout.path, path)
+        #expect(layout.path == path)
     }
 
     /// Test setters set stored properties correctly.
+    @Test
     func testSetters() {
         let newPath = BezierPath(
             source: Point2D(x: 4, y: 4),
@@ -84,7 +87,7 @@ final class TransitionLayoutTests: XCTestCase {
         )
         var layout = TransitionLayout(path: path)
         layout.path = newPath
-        XCTAssertEqual(layout.path, newPath)
+        #expect(layout.path == newPath)
     }
 
 }

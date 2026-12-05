@@ -55,26 +55,17 @@
 //
 
 import JavascriptModel
+import Testing
 import VHDLMachines
 @testable import VHDLMachineTransformations
 import VHDLParsing
-import XCTest
 
 /// Test class for `State` extensions.
-final class StateTests: XCTestCase {
+@Suite
+struct StateTests {
 
     /// A model to convert.
-    var model = StateModel(
-        name: "state1",
-        variables: "signal x: std_logic;\nsignal y: std_logic := '1';",
-        externalVariables: "extX\nextY",
-        actions: [
-            ActionModel(name: "OnEntry", code: "x <= '1';"),
-            ActionModel(name: "OnExit", code: "y <= '0';"),
-            ActionModel(name: "Internal", code: "x <= '0';"),
-        ],
-        layout: StateLayout(position: Point2D(x: 0, y: 0), dimensions: Point2D(x: 300, y: 200))
-    )
+    var model: StateModel
 
     // swiftlint:disable force_unwrapping
 
@@ -85,43 +76,11 @@ final class StateTests: XCTestCase {
     let y = VariableName(rawValue: "y")!
 
     /// The expected state after conversion.
-    lazy var expected = State(
-        name: VariableName(rawValue: "state1")!,
-        actions: [
-            VariableName(rawValue: "OnEntry")!: .statement(
-                statement: .assignment(
-                    name: .variable(reference: .variable(name: x)),
-                    value: .literal(value: .bit(value: .high))
-                )
-            ),
-            VariableName(rawValue: "OnExit")!: .statement(
-                statement: .assignment(
-                    name: .variable(reference: .variable(name: y)),
-                    value: .literal(value: .bit(value: .low))
-                )
-            ),
-            VariableName(rawValue: "Internal")!: .statement(
-                statement: .assignment(
-                    name: .variable(reference: .variable(name: x)),
-                    value: .literal(value: .bit(value: .low))
-                )
-            ),
-        ],
-        signals: [
-            LocalSignal(type: .stdLogic, name: x),
-            LocalSignal(
-                type: .stdLogic,
-                name: y,
-                defaultValue: .literal(value: .bit(value: .high)),
-                comment: nil
-            ),
-        ],
-        externalVariables: [VariableName(rawValue: "extX")!, VariableName(rawValue: "extY")!]
-    )
+    var expected: State
 
     /// Create the expected result before every test.
-    override func setUp() {
-        model = StateModel(
+    init() {
+        self.model = StateModel(
             name: "state1",
             variables: "signal x: std_logic;\nsignal y: std_logic := '1';",
             externalVariables: "extX\nextY",
@@ -132,7 +91,7 @@ final class StateTests: XCTestCase {
             ],
             layout: StateLayout(position: Point2D(x: 0, y: 0), dimensions: Point2D(x: 300, y: 200))
         )
-        expected = State(
+        self.expected = State(
             name: VariableName(rawValue: "state1")!,
             actions: [
                 VariableName(rawValue: "OnEntry")!: .statement(
@@ -170,40 +129,46 @@ final class StateTests: XCTestCase {
     // swiftlint:enable force_unwrapping
 
     /// Test the state model is correctly converted into a state.
+    @Test
     func testStateModelConversion() throws {
         let state = try State(model: model)
-        XCTAssertEqual(state, expected)
+        #expect(state == expected)
     }
 
     /// Test for invalid name in model conversion.
-    func testInvalidNameInModelConversion() {
+    @Test
+    mutating func testInvalidNameInModelConversion() {
         model.name = "state 1"
-        XCTAssertThrowsError(try State(model: model))
+        #expect(throws: (any Error).self) { try State(model: model) }
     }
 
     /// Test the initialiser returns nil for invalid actions.
-    func testInvalidActions() {
+    @Test
+    mutating func testInvalidActions() {
         var model2 = model
         model.actions[0].code = "This is invalid"
-        XCTAssertThrowsError(try State(model: model))
+        #expect(throws: (any Error).self) { try State(model: model) }
         model2.actions[0].name = "Invalid name"
-        XCTAssertThrowsError(try State(model: model2))
+        #expect(throws: (any Error).self) { try State(model: model2) }
     }
 
     /// Test the initialiser returns nil for invalid variables.
-    func testInvalidVariables() {
+    @Test
+    mutating func testInvalidVariables() {
         model.variables += "\nThis is invalid;"
-        XCTAssertThrowsError(try State(model: model))
+        #expect(throws: (any Error).self) { try State(model: model) }
     }
 
     /// Test invalid external variables return nil.
-    func testInvalidExternalVariables() {
+    @Test
+    mutating func testInvalidExternalVariables() {
         model.externalVariables += "\nThis is invalid"
-        XCTAssertThrowsError(try State(model: model))
+        #expect(throws: (any Error).self) { try State(model: model) }
     }
 
     /// Check init removes empty actions.
-    func testInvalidAction() throws {
+    @Test
+    mutating func testInvalidAction() throws {
         // swiftlint:disable:next force_unwrapping
         let internalName = VariableName(rawValue: "Internal")!
         model.actions =
@@ -212,7 +177,7 @@ final class StateTests: XCTestCase {
             ]
         expected.actions[internalName] = nil
         let state = try State(model: model)
-        XCTAssertEqual(state, expected)
+        #expect(state == expected)
     }
 
 }

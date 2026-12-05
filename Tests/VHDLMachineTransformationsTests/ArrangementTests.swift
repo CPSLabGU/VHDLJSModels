@@ -56,29 +56,38 @@
 import Foundation
 import JavascriptModel
 import TestHelpers
+import Testing
 import VHDLMachines
 @testable import VHDLMachineTransformations
 import VHDLParsing
-import XCTest
 
 /// Test class for `Arrangement` extensions.
+@Suite(.serialized)
 final class ArrangementTests: TransformationsFileTester {
 
     /// A model of the arrangement.
-    lazy var model = ArrangementModel.pingArrangement(path: self.pingMachineDirectory)
+    var model = ArrangementModel(
+        clocks: [],
+        externalVariables: "",
+        machines: [],
+        globalVariables: "",
+        arrangements: []
+    )
 
     /// Initialise the model before every test.
-    override func setUp() {
-        super.setUp()
-        model = ArrangementModel.pingArrangement(path: self.pingMachineDirectory)
+    override init() {
+        super.init()
+        self.model = ArrangementModel.pingArrangement(path: self.pingMachineDirectory)
     }
 
     /// Test that the arrangement is created correctly from the model.
+    @Test
     func testArrangementCreation() throws {
-        XCTAssertEqual(try Arrangement(model: model, basePath: machinesDirectory), .pingArrangement)
+        #expect(try Arrangement(model: model, basePath: machinesDirectory) == .pingArrangement)
     }
 
     /// Test the arrangement is still created using relative paths.
+    @Test
     func testArrangementCreationWithRelativePath() throws {
         let subdir = self.machinesDirectory.appendingPathComponent("subdir", isDirectory: true)
         let pingURL = subdir.appendingPathComponent("PingMachine.machine", isDirectory: true)
@@ -87,52 +96,54 @@ final class ArrangementTests: TransformationsFileTester {
         let data = try encoder.encode(MachineModel.pingMachine)
         try data.write(to: modelURL)
         model.machines[0].path = "subdir/PingMachine.machine"
-        XCTAssertEqual(try Arrangement(model: model, basePath: machinesDirectory), .pingArrangement)
+        #expect(try Arrangement(model: model, basePath: machinesDirectory) == .pingArrangement)
     }
 
     /// Test that the init returns nil for invalid machine references.
+    @Test
     func testInvalidMachineReferences() throws {
         let oldRef = model.machines[0]
         model.machines += [model.machines[0]]
-        XCTAssertThrowsError(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
         model.machines = [oldRef]
-        XCTAssertNoThrow(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
         var ref = oldRef
         ref.path = String(ref.path.dropLast(8))
         model.machines = [ref]
-        XCTAssertThrowsError(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
         model.machines = [oldRef]
-        XCTAssertNoThrow(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
         var invalidMapping = oldRef
         invalidMapping.mappings[0] = JavascriptModel.VariableMapping(
             source: "invalid name!",
             destination: "clk"
         )
         model.machines = [invalidMapping]
-        XCTAssertThrowsError(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
         model.machines = [oldRef]
-        XCTAssertNoThrow(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
         try self.manager.removeItem(
             at: self.pingMachineDirectory.appendingPathComponent("model.json", isDirectory: false)
         )
-        XCTAssertThrowsError(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
     }
 
     /// Test that the init returns nil for invalid variables.
+    @Test
     func testInitReturnsNilForInvalidVariables() {
         let oldModel = model
         model.externalVariables += "\nsignal invalid_data!: in std_logic;"
-        XCTAssertThrowsError(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
         model = oldModel
-        XCTAssertNoThrow(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
         model.globalVariables += "\nsignal invalid_data!: in std_logic;"
-        XCTAssertThrowsError(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
         model = oldModel
-        XCTAssertNoThrow(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
         model.clocks += [ClockModel(name: "clk2", frequency: "invalid")]
-        XCTAssertThrowsError(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
         model = oldModel
-        XCTAssertNoThrow(try Arrangement(model: model, basePath: machinesDirectory))
+        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
     }
 
 }

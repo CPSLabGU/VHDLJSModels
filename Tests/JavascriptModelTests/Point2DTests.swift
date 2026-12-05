@@ -55,27 +55,30 @@
 //
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Test class for ``Point2D``.
-final class Point2DTests: XCTestCase {
+@Suite
+struct Point2DTests {
 
     /// Test the `init` sets the stored properties correctly.
+    @Test
     func testPoint2D() {
         let point = Point2D(x: 1, y: 2)
-        XCTAssertEqual(point.x, 1)
-        XCTAssertEqual(point.y, 2)
+        #expect(point.x == 1)
+        #expect(point.y == 2)
     }
 
     /// Test the setters work correctly.
-    func testSetters() {
+    @Test
+    mutating func testSetters() {
         var point = Point2D(x: 1, y: 2)
         point.x = 3
-        XCTAssertEqual(point.x, 3)
-        XCTAssertEqual(point.y, 2)
+        #expect(point.x == 3)
+        #expect(point.y == 2)
         point.y = 4
-        XCTAssertEqual(point.x, 3)
-        XCTAssertEqual(point.y, 4)
+        #expect(point.x == 3)
+        #expect(point.y == 4)
     }
 
 }

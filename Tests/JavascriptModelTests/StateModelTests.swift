@@ -55,12 +55,14 @@
 //
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Tests for the `StateModel` model.
-final class StateModelTests: XCTestCase {
+@Suite
+struct StateModelTests {
 
     /// Test the `init` sets the stored properties correctly.
+    @Test
     func testInit() {
         let actions = [ActionModel(name: "OnEntry", code: "123")]
         let layout = StateLayout(position: Point2D(x: 0, y: 0), dimensions: Point2D(x: 1, y: 1))
@@ -71,15 +73,16 @@ final class StateModelTests: XCTestCase {
             actions: actions,
             layout: layout
         )
-        XCTAssertEqual(state.name, "name")
-        XCTAssertEqual(state.variables, "variables")
-        XCTAssertEqual(state.externalVariables, "externals")
-        XCTAssertEqual(state.actions, actions)
-        XCTAssertEqual(state.layout, layout)
+        #expect(state.name == "name")
+        #expect(state.variables == "variables")
+        #expect(state.externalVariables == "externals")
+        #expect(state.actions == actions)
+        #expect(state.layout == layout)
     }
 
     /// Test the setters mutate the stored properties correctly.
-    func testSetters() {
+    @Test
+    mutating func testSetters() {
         let actions = [ActionModel(name: "OnEntry", code: "123")]
         let layout = StateLayout(position: Point2D(x: 0, y: 0), dimensions: Point2D(x: 1, y: 1))
         var state = StateModel(
@@ -90,37 +93,37 @@ final class StateModelTests: XCTestCase {
             layout: layout
         )
         state.name = "newName"
-        XCTAssertEqual(state.name, "newName")
-        XCTAssertEqual(state.variables, "variables")
-        XCTAssertEqual(state.externalVariables, "externals")
-        XCTAssertEqual(state.actions, actions)
-        XCTAssertEqual(state.layout, layout)
+        #expect(state.name == "newName")
+        #expect(state.variables == "variables")
+        #expect(state.externalVariables == "externals")
+        #expect(state.actions == actions)
+        #expect(state.layout == layout)
         state.variables = "newVariables"
-        XCTAssertEqual(state.name, "newName")
-        XCTAssertEqual(state.variables, "newVariables")
-        XCTAssertEqual(state.externalVariables, "externals")
-        XCTAssertEqual(state.actions, actions)
-        XCTAssertEqual(state.layout, layout)
+        #expect(state.name == "newName")
+        #expect(state.variables == "newVariables")
+        #expect(state.externalVariables == "externals")
+        #expect(state.actions == actions)
+        #expect(state.layout == layout)
         state.externalVariables = "newExternals"
-        XCTAssertEqual(state.name, "newName")
-        XCTAssertEqual(state.variables, "newVariables")
-        XCTAssertEqual(state.externalVariables, "newExternals")
-        XCTAssertEqual(state.actions, actions)
-        XCTAssertEqual(state.layout, layout)
+        #expect(state.name == "newName")
+        #expect(state.variables == "newVariables")
+        #expect(state.externalVariables == "newExternals")
+        #expect(state.actions == actions)
+        #expect(state.layout == layout)
         let newActions = [ActionModel(name: "OnExit", code: "456")]
         state.actions = newActions
-        XCTAssertEqual(state.name, "newName")
-        XCTAssertEqual(state.variables, "newVariables")
-        XCTAssertEqual(state.externalVariables, "newExternals")
-        XCTAssertEqual(state.actions, newActions)
-        XCTAssertEqual(state.layout, layout)
+        #expect(state.name == "newName")
+        #expect(state.variables == "newVariables")
+        #expect(state.externalVariables == "newExternals")
+        #expect(state.actions == newActions)
+        #expect(state.layout == layout)
         let newLayout = StateLayout(position: Point2D(x: 2, y: 2), dimensions: Point2D(x: 3, y: 3))
         state.layout = newLayout
-        XCTAssertEqual(state.name, "newName")
-        XCTAssertEqual(state.variables, "newVariables")
-        XCTAssertEqual(state.externalVariables, "newExternals")
-        XCTAssertEqual(state.actions, newActions)
-        XCTAssertEqual(state.layout, newLayout)
+        #expect(state.name == "newName")
+        #expect(state.variables == "newVariables")
+        #expect(state.externalVariables == "newExternals")
+        #expect(state.actions == newActions)
+        #expect(state.layout == newLayout)
     }
 
 }

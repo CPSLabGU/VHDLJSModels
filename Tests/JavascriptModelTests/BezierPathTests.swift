@@ -55,10 +55,11 @@
 //
 
 @testable import JavascriptModel
-import XCTest
+import Testing
 
 /// Test class for ``BezierPath``.
-final class BezierPathTests: XCTestCase {
+@Suite
+struct BezierPathTests {
 
     /// A point at (0,0).
     let point0 = Point2D(x: 0, y: 0)
@@ -76,37 +77,39 @@ final class BezierPathTests: XCTestCase {
     let point4 = Point2D(x: 4, y: 4)
 
     /// Test init sets stored properties correctly.
+    @Test
     func testInit() {
         let path = BezierPath(source: point0, target: point3, control0: point1, control1: point2)
-        XCTAssertEqual(path.source, point0)
-        XCTAssertEqual(path.target, point3)
-        XCTAssertEqual(path.control0, point1)
-        XCTAssertEqual(path.control1, point2)
+        #expect(path.source == point0)
+        #expect(path.target == point3)
+        #expect(path.control0 == point1)
+        #expect(path.control1 == point2)
     }
 
     /// Test setters mutate correct stored properties.
+    @Test
     func testSetters() {
         var path = BezierPath(source: point0, target: point3, control0: point1, control1: point2)
         path.source = point4
-        XCTAssertEqual(path.source, point4)
-        XCTAssertEqual(path.target, point3)
-        XCTAssertEqual(path.control0, point1)
-        XCTAssertEqual(path.control1, point2)
+        #expect(path.source == point4)
+        #expect(path.target == point3)
+        #expect(path.control0 == point1)
+        #expect(path.control1 == point2)
         path.target = point0
-        XCTAssertEqual(path.source, point4)
-        XCTAssertEqual(path.target, point0)
-        XCTAssertEqual(path.control0, point1)
-        XCTAssertEqual(path.control1, point2)
+        #expect(path.source == point4)
+        #expect(path.target == point0)
+        #expect(path.control0 == point1)
+        #expect(path.control1 == point2)
         path.control0 = point3
-        XCTAssertEqual(path.source, point4)
-        XCTAssertEqual(path.target, point0)
-        XCTAssertEqual(path.control0, point3)
-        XCTAssertEqual(path.control1, point2)
+        #expect(path.source == point4)
+        #expect(path.target == point0)
+        #expect(path.control0 == point3)
+        #expect(path.control1 == point2)
         path.control1 = point1
-        XCTAssertEqual(path.source, point4)
-        XCTAssertEqual(path.target, point0)
-        XCTAssertEqual(path.control0, point3)
-        XCTAssertEqual(path.control1, point1)
+        #expect(path.source == point4)
+        #expect(path.target == point0)
+        #expect(path.control0 == point3)
+        #expect(path.control1 == point1)
     }
 
 }
