@@ -196,7 +196,7 @@ extension MachineMapping {
     /// - Parameter reference: The ``MachineReferece`` js model to convert.
     /// - Parameter basePath: The path of the directory containing the arrangement folder.
     @inlinable
-    init(reference: LLFSMReference, basePath: URL? = nil) throws {
+    init(reference: MachineReference, basePath: URL? = nil) throws {
         let url = URL(fileURLWithPath: reference.path, isDirectory: true, relativeTo: basePath)
             .appendingPathComponent("model.json", isDirectory: false)
         let mappings: [VHDLMachines.VariableMapping] = try reference.mappings.map {
@@ -220,9 +220,10 @@ extension ArrangementMapping {
     /// - Parameter reference: The ``LLFSMReference`` js model to convert.
     /// - Parameter basePath: The path of the directory containing the arrangement folder.
     @inlinable
-    init(reference: LLFSMReference, basePath: URL? = nil) throws {
+    init(reference: ArrangementReference, basePath: URL? = nil) throws {
         let url = URL(fileURLWithPath: reference.path, isDirectory: true, relativeTo: basePath)
             .appendingPathComponent("model.json", isDirectory: false)
+        print("Model at location: \(url.path)")
         let mappings: [VHDLMachines.VariableMapping] = try reference.mappings.map {
             try VHDLMachines.VariableMapping(mapping: $0)
         }

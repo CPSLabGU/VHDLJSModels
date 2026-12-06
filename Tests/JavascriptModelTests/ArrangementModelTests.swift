@@ -132,6 +132,49 @@ struct ArrangementModelTests {
         #expect(arrangement.arrangements == arrangements)
     }
 
+    /// Test the model can be decoded.
+    @Test
+    func testDecode() throws {
+        let json = #"""
+            {
+                "clocks": [
+                    {"name": "clk", "frequency": "50 MHz"},
+                    {"name": "clk2", "frequency": "100 MHz"}
+                ],
+                "externalVariables": "x: in std_logic;\ny: out std_logic;",
+                "machines": [
+                    {
+                        "name": "machine0",
+                        "path": "path/to/machine0.machine",
+                        "mappings": [
+                            {"source": "x", "destination": "machine0_x"},
+                            {"source": "y", "destination": "machine0_y"},
+                            {"source": "clk", "destination": "clk"}
+                        ]
+                    },
+                    {
+                        "name": "machine1",
+                        "path": "path/to/machine1.machine",
+                        "mappings": [
+                            {"source": "z", "destination": "machine1_z"},
+                            {"source": "clk2", "destination": "clk"}
+                        ]
+                    }
+                ],
+                "globalVariables": "signal z: std_logic;",
+                "arrangements": [
+                    {
+                        "name": "subArrangement0",
+                        "path": "path/to/subArrangement0.arrangement",
+                        "mappings": [{"source": "a", "destination": "b"}]
+                    }
+                ]
+            }
+            """#
+        let decoded = try JSONDecoder().decode(ArrangementModel.self, from: Data(json.utf8))
+        #expect(decoded == arrangement)
+    }
+
     /// Test that the setters mutate the stored properties correctly.
     @Test
     mutating func testSetters() {
