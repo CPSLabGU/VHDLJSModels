@@ -75,6 +75,7 @@ extension Arrangement {
         guard !model.machines.isEmpty else {
             throw TransformationError.modelError(message: "Arrangement must contain at least one machine.")
         }
+        print("Creating machines...")
         let machineTuples: [(MachineInstance, MachineMapping)] = try model.machines
             .map { (reference: LLFSMReference) -> (MachineInstance, MachineMapping) in
                 let instance = try MachineInstance(reference: reference)
@@ -86,6 +87,7 @@ extension Arrangement {
             throw TransformationError.modelError(message: "Duplicate machine instances in arrangement.")
         }
         let machines = Dictionary(uniqueKeysWithValues: machineTuples)
+        print("Done!\nCreating Arrangements...")
         let arrangementTuples = try model.arrangements.map {
             let instance = try ArrangementInstance(reference: $0)
             let mapping = try ArrangementMapping(reference: $0, basePath: basePath)
@@ -106,6 +108,7 @@ extension Arrangement {
             )
         }
         let subArrangements = Dictionary(uniqueKeysWithValues: arrangementTuples)
+        print("Done!")
         let externalsRaw = model.externalVariables.components(separatedBy: ";")
             .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         let externalSignals = try externalsRaw.map {
@@ -224,8 +227,11 @@ extension ArrangementMapping {
             try VHDLMachines.VariableMapping(mapping: $0)
         }
         let data = try Data(contentsOf: url)
+        print("Decoding arrangement Model...")
         let arrangementModel = try JSONDecoder().decode(ArrangementModel.self, from: data)
+        print("Done!\nCreating Arrangement from JS Model...")
         let arrangement = try Arrangement(model: arrangementModel)
+        print("Done!")
         guard let mapping = ArrangementMapping(arrangement: arrangement, with: mappings) else {
             throw TransformationError.parseError(message: "Invalid arrangement mapping in arrangement.")
         }
