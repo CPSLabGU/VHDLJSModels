@@ -220,7 +220,6 @@ extension ArrangementMapping {
     init(reference: ArrangementReference, basePath: URL? = nil) throws {
         let url = URL(fileURLWithPath: reference.path, isDirectory: true, relativeTo: basePath)
             .appendingPathComponent("model.json", isDirectory: false)
-        print("Model at location: \(url.path)")
         let mappings: [VHDLMachines.VariableMapping] = try reference.mappings.map {
             try VHDLMachines.VariableMapping(mapping: $0)
         }
