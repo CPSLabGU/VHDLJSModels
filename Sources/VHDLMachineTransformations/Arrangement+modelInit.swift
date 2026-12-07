@@ -338,6 +338,7 @@ extension ArrangementModel {
     /// Find all machine types in the arrangement, including those in nested arrangements.
     @inlinable
     func machineTypes(basePath: URL? = nil) throws -> Set<VariableName> {
+        print("machineTypes>Base path: \(basePath?.path ?? "nil")")
         let basePaths = self.machines.map {
             URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath)
         }
