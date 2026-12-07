@@ -99,6 +99,95 @@ final class ArrangementTests: TransformationsFileTester {
         #expect(try Arrangement(model: model, arrangement: arrangementURL) == .pingArrangement)
     }
 
+    /// Test that nested arrangement types and machine types are discovered recursively.
+    @Test
+    func testNestedArrangementCreationAndRecursiveTypeDiscovery() throws {
+        let childURL = workspaceDirectory.appendingPathComponent("Child.arrangement", isDirectory: true)
+        try write(model: model, to: childURL)
+        model.machines = []
+        model.arrangements = [
+            ArrangementReference(
+                name: "Child_inst",
+                path: "Child.arrangement",
+                mappings: [
+                    JavascriptModel.VariableMapping(source: "clk", destination: "clk"),
+                    JavascriptModel.VariableMapping(source: "externalPing", destination: "externalPing"),
+                    JavascriptModel.VariableMapping(source: "externalPong", destination: "externalPong"),
+                ]
+            )
+        ]
+        #expect(try model.machineTypes(basePath: workspaceDirectory).map(\.rawValue) == ["PingMachine"])
+        #expect(try model.arrangementTypes(basePath: workspaceDirectory).map(\.rawValue) == ["Child"])
+        #expect(throws: Never.self) { try Arrangement(model: model, arrangement: arrangementURL) }
+    }
+
+    /// Test that invalid and duplicate sub-arrangement references are rejected.
+    @Test
+    func testInvalidSubArrangementReferences() throws {
+        let childModel = model
+        model.arrangements = [
+            ArrangementReference(name: "Missing_inst", path: "Missing.arrangement", mappings: [])
+        ]
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+        let childURL = workspaceDirectory.appendingPathComponent("Child.arrangement", isDirectory: true)
+        try write(model: childModel, to: childURL)
+        let reference = ArrangementReference(
+            name: "Child_inst",
+            path: "Child.arrangement",
+            mappings: [
+                JavascriptModel.VariableMapping(source: "clk", destination: "clk"),
+                JavascriptModel.VariableMapping(source: "externalPing", destination: "externalPing"),
+                JavascriptModel.VariableMapping(source: "externalPong", destination: "externalPong"),
+            ]
+        )
+        var invalidName = reference
+        invalidName.name = "invalid name!"
+        model.arrangements = [invalidName]
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+        model.arrangements = [reference, reference]
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+        let collidingTypeURL = workspaceDirectory.appendingPathComponent(
+            "PingMachine.arrangement",
+            isDirectory: true
+        )
+        try write(model: childModel, to: collidingTypeURL)
+        model.arrangements = [
+            ArrangementReference(
+                name: "Collision_inst",
+                path: "PingMachine.arrangement",
+                mappings: reference.mappings
+            )
+        ]
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+    }
+
+    /// Test that invalid arrangement paths, names, and required contents are rejected.
+    @Test
+    func testInvalidArrangementDefinitions() throws {
+        let invalidPath = workspaceDirectory.appendingPathComponent(
+            "NotAnArrangement.machine",
+            isDirectory: true
+        )
+        try manager.createDirectory(at: invalidPath, withIntermediateDirectories: true)
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: invalidPath) }
+
+        let invalidName = workspaceDirectory.appendingPathComponent(
+            "Invalid Name.arrangement",
+            isDirectory: true
+        )
+        try manager.createDirectory(at: invalidName, withIntermediateDirectories: true)
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: invalidName) }
+        let oldModel = model
+        model.machines = []
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+        model = oldModel
+        model.clocks = []
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+        model = oldModel
+        model.globalVariables += "\nsignal clk: std_logic;"
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+    }
+
     /// Test that the init returns nil for invalid machine references.
     @Test
     func testInvalidMachineReferences() throws {
@@ -128,6 +217,24 @@ final class ArrangementTests: TransformationsFileTester {
         #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
     }
 
+    /// Test that invalid machine instance names and mapping destinations are rejected.
+    @Test
+    func testInvalidMachineInstanceAndMappingDestination() {
+        let oldRef = model.machines[0]
+        var invalidMapping = oldRef
+        invalidMapping.mappings[0] = JavascriptModel.VariableMapping(
+            source: "clk",
+            destination: "invalid name!"
+        )
+        model.machines = [invalidMapping]
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+
+        var invalidName = oldRef
+        invalidName.name = "invalid name!"
+        model.machines = [invalidName]
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+    }
+
     /// Test that the init returns nil for invalid variables.
     @Test
     func testInitReturnsNilForInvalidVariables() {
@@ -144,6 +251,13 @@ final class ArrangementTests: TransformationsFileTester {
         #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
         model = oldModel
         #expect(throws: Never.self) { try Arrangement(model: model, arrangement: arrangementURL) }
+    }
+
+    /// Write the model to the url.
+    private func write(model: ArrangementModel, to url: URL) throws {
+        try manager.createDirectory(at: url, withIntermediateDirectories: true)
+        let modelURL = url.appendingPathComponent("model.json", isDirectory: false)
+        try encoder.encode(model).write(to: modelURL)
     }
 
 }
