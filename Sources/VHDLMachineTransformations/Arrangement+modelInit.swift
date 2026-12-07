@@ -80,8 +80,11 @@ extension Arrangement {
             )
         }
         let basePath = arrangement.deletingLastPathComponent()
-        let subArrangementTypes = try model.arrangementTypes(basePath: basePath)
         let subMachineTypes = try model.machineTypes(basePath: basePath)
+        guard !subMachineTypes.isEmpty else {
+            throw TransformationError.modelError(message: "Arrangement must contain at least one machine.")
+        }
+        let subArrangementTypes = try model.arrangementTypes(basePath: basePath)
         guard
             !subArrangementTypes.contains(arrangementType),
             !subMachineTypes.contains(arrangementType),
@@ -94,9 +97,6 @@ extension Arrangement {
         let keyNames = model.machines.map(\.name)
         guard keyNames.count == Set(keyNames).count else {
             throw TransformationError.modelError(message: "Duplicate machine names in arrangement.")
-        }
-        guard !model.machines.isEmpty else {
-            throw TransformationError.modelError(message: "Arrangement must contain at least one machine.")
         }
         let machineTuples: [(MachineInstance, MachineMapping)] = try model.machines
             .map { (reference: LLFSMReference) -> (MachineInstance, MachineMapping) in
@@ -129,11 +129,6 @@ extension Arrangement {
             )
         }
         let subArrangements = Dictionary(uniqueKeysWithValues: arrangementTuples)
-        let machineTypes = Set(machines.keys.map(\.type))
-        let arrangementTypes = Set(subArrangements.keys.map(\.type))
-        guard machineTypes.isDisjoint(with: arrangementTypes) else {
-            throw TransformationError.modelError(message: "Overlapping machine and arrangement types.")
-        }
         let externalsRaw = model.externalVariables.components(separatedBy: ";")
             .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         let externalSignals = try externalsRaw.map {
@@ -297,7 +292,9 @@ extension ArrangementModel {
                     rawValue: String(currentPath.lastPathComponent.dropLast(".arrangement".count))
                 )
             else {
-                throw TransformationError.modelError(message: "Invalid sub-arrangement found in arrangement.")
+                throw TransformationError.modelError(
+                    message: "Invalid sub-arrangement found in arrangement: \(currentPath.lastPathComponent)"
+                )
             }
             myType = type
         } else {
@@ -313,7 +310,11 @@ extension ArrangementModel {
             URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath).standardizedFileURL
         }
         guard arrangementPaths.allSatisfy({ $0.isValidEntity(suffix: ".arrangement") }) else {
-            throw TransformationError.modelError(message: "Invalid sub-arrangement found in arrangement.")
+            let invalidPaths = arrangementPaths.filter { !$0.isValidEntity(suffix: ".arrangement") }
+            throw TransformationError.modelError(
+                message: "Invalid sub-arrangements found in arrangement:\n    "
+                    + "\(invalidPaths.map(\.path).joined(separator: "\n    "))."
+            )
         }
         let decoder = JSONDecoder()
         let models = try arrangementPaths.map {
@@ -340,12 +341,19 @@ extension ArrangementModel {
             URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath)
         }
         guard basePaths.allSatisfy({ $0.isValidEntity(suffix: ".machine") }) else {
-            throw TransformationError.modelError(message: "Invalid machine type found in arrangement.")
+            let invalidPaths = basePaths.filter { !$0.isValidEntity(suffix: ".machine") }
+            throw TransformationError.modelError(
+                message:
+                    "Invalid machine type found in arrangement:\n    "
+                    + "\(invalidPaths.map(\.path).joined(separator: "\n    "))."
+            )
         }
         let baseTypes = try basePaths.map {
             guard let type = VariableName(rawValue: String($0.lastPathComponent.dropLast(".machine".count)))
             else {
-                throw TransformationError.modelError(message: "Invalid machine type found in arrangement.")
+                throw TransformationError.modelError(
+                    message: "Invalid machine type found in arrangement: \($0.lastPathComponent)"
+                )
             }
             return type
         }
@@ -356,7 +364,12 @@ extension ArrangementModel {
             URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath)
         }
         guard arrangementPaths.allSatisfy({ $0.isValidEntity(suffix: ".arrangement") }) else {
-            throw TransformationError.modelError(message: "Invalid sub-arrangement found in arrangement.")
+            let invalidPaths = arrangementPaths.filter { !$0.isValidEntity(suffix: ".arrangement") }
+            throw TransformationError.modelError(
+                message:
+                    "Invalid sub-arrangements found in arrangement:\n    "
+                    + "\(invalidPaths.map(\.path).joined(separator: "\n    "))."
+            )
         }
         let decoder = JSONDecoder()
         let models = try arrangementPaths.map {
