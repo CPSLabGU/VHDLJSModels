@@ -310,14 +310,14 @@ extension ArrangementModel {
             return [myType]
         }
         let arrangementPaths = self.arrangements.map {
-            URL(filePath: $0.path, directoryHint: .isDirectory, relativeTo: basePath).standardizedFileURL
+            URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath).standardizedFileURL
         }
         guard arrangementPaths.allSatisfy({ $0.isValidEntity(suffix: ".arrangement") }) else {
             throw TransformationError.modelError(message: "Invalid sub-arrangement found in arrangement.")
         }
         let decoder = JSONDecoder()
         let models = try arrangementPaths.map {
-            let model = $0.appending(path: "model.json", directoryHint: .notDirectory)
+            let model = $0.appendingPathComponent("model.json", isDirectory: false)
             let data = try Data(contentsOf: model)
             return ($0, try decoder.decode(ArrangementModel.self, from: data))
         }
@@ -337,7 +337,7 @@ extension ArrangementModel {
     @inlinable
     func machineTypes(basePath: URL? = nil) throws -> Set<VariableName> {
         let basePaths = self.machines.map {
-            URL(filePath: $0.path, directoryHint: .isDirectory, relativeTo: basePath)
+            URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath)
         }
         guard basePaths.allSatisfy({ $0.isValidEntity(suffix: ".machine") }) else {
             throw TransformationError.modelError(message: "Invalid machine type found in arrangement.")
@@ -353,14 +353,14 @@ extension ArrangementModel {
             return Set(baseTypes)
         }
         let arrangementPaths = self.arrangements.map {
-            URL(filePath: $0.path, directoryHint: .isDirectory, relativeTo: basePath)
+            URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath)
         }
         guard arrangementPaths.allSatisfy({ $0.isValidEntity(suffix: ".arrangement") }) else {
             throw TransformationError.modelError(message: "Invalid sub-arrangement found in arrangement.")
         }
         let decoder = JSONDecoder()
         let models = try arrangementPaths.map {
-            let model = $0.appending(path: "model.json", directoryHint: .notDirectory)
+            let model = $0.appendingPathComponent("model.json", isDirectory: false)
             let data = try Data(contentsOf: model)
             return ($0, try decoder.decode(ArrangementModel.self, from: data))
         }
