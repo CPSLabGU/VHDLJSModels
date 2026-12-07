@@ -80,6 +80,7 @@ extension Arrangement {
             )
         }
         let basePath = arrangement.deletingLastPathComponent()
+        print("Base path: \(basePath.path)\nArrangement Path: \(arrangement.path)")
         let subMachineTypes = try model.machineTypes(basePath: basePath)
         guard !subMachineTypes.isEmpty else {
             throw TransformationError.modelError(message: "Arrangement must contain at least one machine.")
