@@ -377,7 +377,7 @@ extension ArrangementModel {
         let models = try arrangementPaths.map {
             let model = $0.appendingPathComponent("model.json", isDirectory: false)
             let data = try Data(contentsOf: model)
-            return ($0, try decoder.decode(ArrangementModel.self, from: data))
+            return ($0.deletingLastPathComponent(), try decoder.decode(ArrangementModel.self, from: data))
         }
         let arrangementMachines = try models.flatMap { try $1.machineTypes(basePath: $0) }
         return Set(baseTypes).union(arrangementMachines)
