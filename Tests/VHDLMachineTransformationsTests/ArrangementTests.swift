@@ -62,7 +62,7 @@ import VHDLMachines
 import VHDLParsing
 
 /// Test class for `Arrangement` extensions.
-@Suite(.serialized)
+@Suite
 final class ArrangementTests: TransformationsFileTester {
 
     /// A model of the arrangement.
@@ -83,7 +83,7 @@ final class ArrangementTests: TransformationsFileTester {
     /// Test that the arrangement is created correctly from the model.
     @Test
     func testArrangementCreation() throws {
-        #expect(try Arrangement(model: model, basePath: machinesDirectory) == .pingArrangement)
+        #expect(try Arrangement(model: model, arrangement: arrangementURL) == .pingArrangement)
     }
 
     /// Test the arrangement is still created using relative paths.
@@ -96,7 +96,7 @@ final class ArrangementTests: TransformationsFileTester {
         let data = try encoder.encode(MachineModel.pingMachine)
         try data.write(to: modelURL)
         model.machines[0].path = "subdir/PingMachine.machine"
-        #expect(try Arrangement(model: model, basePath: machinesDirectory) == .pingArrangement)
+        #expect(try Arrangement(model: model, arrangement: arrangementURL) == .pingArrangement)
     }
 
     /// Test that the init returns nil for invalid machine references.
@@ -104,28 +104,28 @@ final class ArrangementTests: TransformationsFileTester {
     func testInvalidMachineReferences() throws {
         let oldRef = model.machines[0]
         model.machines += [model.machines[0]]
-        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
         model.machines = [oldRef]
-        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: Never.self) { try Arrangement(model: model, arrangement: arrangementURL) }
         var ref = oldRef
         ref.path = String(ref.path.dropLast(8))
         model.machines = [ref]
-        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
         model.machines = [oldRef]
-        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: Never.self) { try Arrangement(model: model, arrangement: arrangementURL) }
         var invalidMapping = oldRef
         invalidMapping.mappings[0] = JavascriptModel.VariableMapping(
             source: "invalid name!",
             destination: "clk"
         )
         model.machines = [invalidMapping]
-        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
         model.machines = [oldRef]
-        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: Never.self) { try Arrangement(model: model, arrangement: arrangementURL) }
         try self.manager.removeItem(
             at: self.pingMachineDirectory.appendingPathComponent("model.json", isDirectory: false)
         )
-        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
     }
 
     /// Test that the init returns nil for invalid variables.
@@ -133,17 +133,17 @@ final class ArrangementTests: TransformationsFileTester {
     func testInitReturnsNilForInvalidVariables() {
         let oldModel = model
         model.externalVariables += "\nsignal invalid_data!: in std_logic;"
-        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
         model = oldModel
-        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: Never.self) { try Arrangement(model: model, arrangement: arrangementURL) }
         model.globalVariables += "\nsignal invalid_data!: in std_logic;"
-        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
         model = oldModel
-        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: Never.self) { try Arrangement(model: model, arrangement: arrangementURL) }
         model.clocks += [ClockModel(name: "clk2", frequency: "invalid")]
-        #expect(throws: (any Error).self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
         model = oldModel
-        #expect(throws: Never.self) { try Arrangement(model: model, basePath: machinesDirectory) }
+        #expect(throws: Never.self) { try Arrangement(model: model, arrangement: arrangementURL) }
     }
 
 }

@@ -62,9 +62,17 @@ import Testing
 @Suite
 class TransformationsFileTester: FileTester {
 
+    /// The workspace id.
+    let workspace: UUID
+
+    /// The directory of the current workspace.
+    var workspaceDirectory: URL {
+        transformationsDirectory.appendingPathComponent(workspace.uuidString, isDirectory: true)
+    }
+
     /// The path to the `machines` folder within the `VHDLMachinesTransformationsTests` target.
     var machinesDirectory: URL {
-        transformationsDirectory.appendingPathComponent("machines", isDirectory: true)
+        workspaceDirectory.appendingPathComponent("machines", isDirectory: true)
     }
 
     /// The directory to the `PingMachine`.
@@ -72,8 +80,14 @@ class TransformationsFileTester: FileTester {
         machinesDirectory.appendingPathComponent("PingMachine.machine", isDirectory: true)
     }
 
+    /// The path to the ping pong arrangement.
+    var arrangementURL: URL {
+        self.machinesDirectory.appendingPathComponent("PingPong.arrangement", isDirectory: true)
+    }
+
     /// Create the machines directory before each test.
     override init() {
+        self.workspace = UUID()
         super.init()
         if !manager.fileExists(atPath: machinesDirectory.path) {
             try? manager.createDirectory(
@@ -93,11 +107,18 @@ class TransformationsFileTester: FileTester {
             return
         }
         try? data.write(to: modelDir)
+        try? manager.createDirectory(at: self.arrangementURL, withIntermediateDirectories: true)
+        let arrangementModel = ArrangementModel.pingArrangement(path: pingMachineDirectory)
+        let arrangementModelDir = self.arrangementURL.appendingPathComponent("model.json", isDirectory: false)
+        guard let data = try? JSONEncoder().encode(arrangementModel) else {
+            return
+        }
+        try? data.write(to: arrangementModelDir)
     }
 
     /// Remove the machines directory before each test.
     deinit {
-        try? manager.removeItem(at: machinesDirectory)
+        try? manager.removeItem(at: workspaceDirectory)
         try? manager.createDirectory(
             at: machinesDirectory,
             withIntermediateDirectories: true,
