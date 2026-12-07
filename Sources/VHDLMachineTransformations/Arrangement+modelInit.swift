@@ -80,7 +80,6 @@ extension Arrangement {
             )
         }
         let basePath = arrangement.deletingLastPathComponent()
-        print("Base path: \(basePath.path)\nArrangement Path: \(arrangement.path)")
         let subMachineTypes = try model.machineTypes(basePath: basePath)
         guard !subMachineTypes.isEmpty else {
             throw TransformationError.modelError(message: "Arrangement must contain at least one machine.")
@@ -338,7 +337,6 @@ extension ArrangementModel {
     /// Find all machine types in the arrangement, including those in nested arrangements.
     @inlinable
     func machineTypes(basePath: URL? = nil) throws -> Set<VariableName> {
-        print("machineTypes>Base path: \(basePath?.path ?? "nil")")
         let basePaths = self.machines.map {
             URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath)
         }
