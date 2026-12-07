@@ -61,6 +61,8 @@ import VHDLMachines
 @testable import VHDLMachineTransformations
 import VHDLParsing
 
+// swiftlint:disable type_body_length
+
 /// Test class for `Arrangement` extensions.
 @Suite
 final class ArrangementTests: TransformationsFileTester {
@@ -228,7 +230,6 @@ final class ArrangementTests: TransformationsFileTester {
         )
         model.machines = [invalidMapping]
         #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
-
         var invalidName = oldRef
         invalidName.name = "invalid name!"
         model.machines = [invalidName]
@@ -253,6 +254,172 @@ final class ArrangementTests: TransformationsFileTester {
         #expect(throws: Never.self) { try Arrangement(model: model, arrangement: arrangementURL) }
     }
 
+    /// Test the path, instance-name, and type-name checks in the instance conversion.
+    @Test
+    func testLLFSMInstanceReferenceValidation() {
+        #expect(
+            throws: (any Error).self
+        ) {
+            try LLFSMInstance(
+                reference: LLFSMReference(name: "Machine_inst", path: "Machine", mappings: [])
+            )
+        }
+        #expect(
+            throws: (any Error).self
+        ) {
+            try LLFSMInstance(
+                reference: LLFSMReference(name: "invalid name!", path: "Machine.machine", mappings: [])
+            )
+        }
+        #expect(
+            throws: (any Error).self
+        ) {
+            try LLFSMInstance(
+                reference: LLFSMReference(name: "Machine_inst", path: "Invalid Name.machine", mappings: [])
+            )
+        }
+        #expect(
+            throws: Never.self
+        ) {
+            try LLFSMInstance(
+                reference: LLFSMReference(name: "Machine_inst", path: "Machine.machine", mappings: [])
+            )
+        }
+    }
+
+    /// Test type discovery rejection paths and empty arrangement discovery.
+    @Test
+    func testArrangementTypeDiscoveryValidation() throws {
+        #expect(try model.arrangementTypes(basePath: workspaceDirectory).isEmpty)
+        let missingCurrentPath = workspaceDirectory.appendingPathComponent(
+            "Missing.arrangement",
+            isDirectory: true
+        )
+        #expect(
+            throws: (any Error).self
+        ) {
+            try model.arrangementTypes(basePath: workspaceDirectory, currentPath: missingCurrentPath)
+        }
+        let invalidTypeURL = workspaceDirectory.appendingPathComponent(
+            "Invalid Name.arrangement",
+            isDirectory: true
+        )
+        try write(model: model, to: invalidTypeURL)
+        model.arrangements = [
+            ArrangementReference(name: "Invalid_inst", path: "Invalid Name.arrangement", mappings: [])
+        ]
+        #expect(throws: (any Error).self) { try model.arrangementTypes(basePath: workspaceDirectory) }
+        model.arrangements = [
+            ArrangementReference(name: "Missing_inst", path: "Missing.arrangement", mappings: [])
+        ]
+        #expect(throws: (any Error).self) { try model.arrangementTypes(basePath: workspaceDirectory) }
+        let incompleteURL = workspaceDirectory.appendingPathComponent(
+            "Incomplete.arrangement",
+            isDirectory: true
+        )
+        try manager.createDirectory(at: incompleteURL, withIntermediateDirectories: true)
+        model.arrangements = [
+            ArrangementReference(name: "Incomplete_inst", path: "Incomplete.arrangement", mappings: [])
+        ]
+        #expect(throws: (any Error).self) { try model.arrangementTypes(basePath: workspaceDirectory) }
+    }
+
+    /// Test machine type validation for malformed types and nested model files.
+    @Test
+    func testMachineTypeDiscoveryValidation() throws {
+        let invalidTypeURL = workspaceDirectory.appendingPathComponent(
+            "Invalid Name.machine",
+            isDirectory: true
+        )
+        try manager.createDirectory(at: invalidTypeURL, withIntermediateDirectories: true)
+        model.machines = [
+            MachineReference(name: "Invalid_inst", path: "Invalid Name.machine", mappings: [])
+        ]
+        #expect(throws: (any Error).self) { try model.machineTypes(basePath: workspaceDirectory) }
+        let incompleteURL = workspaceDirectory.appendingPathComponent(
+            "Incomplete.arrangement",
+            isDirectory: true
+        )
+        try manager.createDirectory(at: incompleteURL, withIntermediateDirectories: true)
+        model.machines = []
+        model.arrangements = [
+            ArrangementReference(name: "Incomplete_inst", path: "Incomplete.arrangement", mappings: [])
+        ]
+        #expect(throws: (any Error).self) { try model.machineTypes(basePath: workspaceDirectory) }
+    }
+
+    /// Test that mappings with valid names must still target the referenced interface.
+    @Test
+    func testMappingsMustTargetReferencedInterfaces() throws {
+        let childModel = model
+        var invalidMachineMapping = model.machines[0]
+        invalidMachineMapping.mappings = [
+            JavascriptModel.VariableMapping(source: "clk", destination: "not_a_port")
+        ]
+        model.machines = [invalidMachineMapping]
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+        let childURL = workspaceDirectory.appendingPathComponent("Child.arrangement", isDirectory: true)
+        try write(model: childModel, to: childURL)
+        model.machines = []
+        model.arrangements = [
+            ArrangementReference(
+                name: "Child_inst",
+                path: "Child.arrangement",
+                mappings: [JavascriptModel.VariableMapping(source: "clk", destination: "not_a_port")]
+            )
+        ]
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+    }
+
+    /// Test that nested arrangement types cannot reuse the containing arrangement's type.
+    @Test
+    func testNestedArrangementCannotReuseContainingType() throws {
+        let childURL = workspaceDirectory.appendingPathComponent("PingPong.arrangement", isDirectory: true)
+        try write(model: model, to: childURL)
+        model.machines = []
+        model.arrangements = [
+            ArrangementReference(
+                name: "Nested_inst",
+                path: "PingPong.arrangement",
+                mappings: [
+                    JavascriptModel.VariableMapping(source: "clk", destination: "clk"),
+                    JavascriptModel.VariableMapping(source: "externalPing", destination: "externalPing"),
+                    JavascriptModel.VariableMapping(source: "externalPong", destination: "externalPong"),
+                ]
+            )
+        ]
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+    }
+
+    /// Test that a nested machine cannot reuse the containing arrangement's type.
+    @Test
+    func testNestedMachineCannotReuseContainingType() throws {
+        let collidingMachineURL = workspaceDirectory.appendingPathComponent(
+            "PingPong.machine",
+            isDirectory: true
+        )
+        try manager.createDirectory(at: collidingMachineURL, withIntermediateDirectories: true)
+        model.machines = [
+            MachineReference(name: "Collision_inst", path: "PingPong.machine", mappings: [])
+        ]
+        #expect(throws: (any Error).self) { try Arrangement(model: model, arrangement: arrangementURL) }
+    }
+
+    /// Test that resource validation checks existence, directory status, and suffix.
+    @Test
+    func testEntityValidation() throws {
+        #expect(pingMachineDirectory.isValidEntity(suffix: ".machine"))
+        #expect(!pingMachineDirectory.isValidEntity(suffix: ".arrangement"))
+        let fileURL = workspaceDirectory.appendingPathComponent(
+            "NotADirectory.arrangement",
+            isDirectory: false
+        )
+        try Data().write(to: fileURL)
+        #expect(!fileURL.isValidEntity(suffix: ".arrangement"))
+        let missingURL = workspaceDirectory.appendingPathComponent("Missing.arrangement", isDirectory: true)
+        #expect(!missingURL.isValidEntity(suffix: ".arrangement"))
+    }
+
     /// Write the model to the url.
     private func write(model: ArrangementModel, to url: URL) throws {
         try manager.createDirectory(at: url, withIntermediateDirectories: true)
@@ -261,3 +428,5 @@ final class ArrangementTests: TransformationsFileTester {
     }
 
 }
+
+// swiftlint:enable type_body_length
