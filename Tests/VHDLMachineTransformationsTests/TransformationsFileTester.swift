@@ -67,37 +67,33 @@ class TransformationsFileTester: FileTester {
 
     /// The directory of the current workspace.
     var workspaceDirectory: URL {
-        transformationsDirectory.appendingPathComponent(workspace.uuidString, isDirectory: true)
+        machinesDirectory.appendingPathComponent(workspace.uuidString, isDirectory: true)
     }
 
     /// The path to the `machines` folder within the `VHDLMachinesTransformationsTests` target.
     var machinesDirectory: URL {
-        workspaceDirectory.appendingPathComponent("machines", isDirectory: true)
+        transformationsDirectory.appendingPathComponent("machines", isDirectory: true)
     }
 
     /// The directory to the `PingMachine`.
     var pingMachineDirectory: URL {
-        machinesDirectory.appendingPathComponent("PingMachine.machine", isDirectory: true)
+        workspaceDirectory.appendingPathComponent("PingMachine.machine", isDirectory: true)
     }
 
     /// The path to the ping pong arrangement.
     var arrangementURL: URL {
-        self.machinesDirectory.appendingPathComponent("PingPong.arrangement", isDirectory: true)
+        self.workspaceDirectory.appendingPathComponent("PingPong.arrangement", isDirectory: true)
     }
 
     /// Create the machines directory before each test.
     override init() {
         self.workspace = UUID()
         super.init()
-        if !manager.fileExists(atPath: machinesDirectory.path) {
+        if !manager.fileExists(atPath: workspaceDirectory.path) {
             try? manager.createDirectory(
-                at: machinesDirectory,
-                withIntermediateDirectories: true,
+                at: workspaceDirectory,
+                withIntermediateDirectories: false,
                 attributes: nil
-            )
-            _ = manager.createFile(
-                atPath: machinesDirectory.appendingPathComponent(".gitignore", isDirectory: false).path,
-                contents: Data("*".utf8)
             )
         }
         try? manager.createDirectory(at: pingMachineDirectory, withIntermediateDirectories: true)
@@ -119,15 +115,6 @@ class TransformationsFileTester: FileTester {
     /// Remove the machines directory before each test.
     deinit {
         try? manager.removeItem(at: workspaceDirectory)
-        try? manager.createDirectory(
-            at: machinesDirectory,
-            withIntermediateDirectories: true,
-            attributes: nil
-        )
-        _ = manager.createFile(
-            atPath: machinesDirectory.appendingPathComponent(".gitignore", isDirectory: false).path,
-            contents: Data("*".utf8)
-        )
     }
 
 }

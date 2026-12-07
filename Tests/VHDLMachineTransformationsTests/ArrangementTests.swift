@@ -89,7 +89,7 @@ final class ArrangementTests: TransformationsFileTester {
     /// Test the arrangement is still created using relative paths.
     @Test
     func testArrangementCreationWithRelativePath() throws {
-        let subdir = self.machinesDirectory.appendingPathComponent("subdir", isDirectory: true)
+        let subdir = self.workspaceDirectory.appendingPathComponent("subdir", isDirectory: true)
         let pingURL = subdir.appendingPathComponent("PingMachine.machine", isDirectory: true)
         try self.manager.createDirectory(at: pingURL, withIntermediateDirectories: true)
         let modelURL = pingURL.appendingPathComponent("model.json", isDirectory: false)
