@@ -61,19 +61,42 @@ import VHDLParsing
 /// Add conversion initialiser between ``ArrangementModel`` and `Arrangement`.
 extension Arrangement {
 
-    // swiftlint:disable function_body_length
+    // swiftlint:disable function_body_length cyclomatic_complexity
 
     /// Create an `Arrangement` from its javascript representation.
     /// - Parameter model: The javascript model to convert.
     /// - Parameter basePath: The path of the directory containing the arrangement folder.
     @inlinable
-    public init(model: ArrangementModel, basePath: URL? = nil) throws {
+    public init(model: ArrangementModel, arrangement: URL) throws {
+        guard arrangement.isValidEntity(suffix: ".arrangement") else {
+            throw TransformationError.modelError(
+                message: "Invalid arrangement definition at \(arrangement.path)."
+            )
+        }
+        let rawType = arrangement.lastPathComponent.dropLast(".arrangement".count)
+        guard let arrangementType = VariableName(rawValue: String(rawType)) else {
+            throw TransformationError.modelError(
+                message: "Invalid arrangement name at \(arrangement.path)."
+            )
+        }
+        let basePath = arrangement.deletingLastPathComponent()
+        let subMachineTypes = try model.machineTypes(basePath: basePath)
+        guard !subMachineTypes.isEmpty else {
+            throw TransformationError.modelError(message: "Arrangement must contain at least one machine.")
+        }
+        let subArrangementTypes = try model.arrangementTypes(basePath: basePath)
+        guard
+            !subArrangementTypes.contains(arrangementType),
+            !subMachineTypes.contains(arrangementType),
+            subMachineTypes.isDisjoint(with: subArrangementTypes)
+        else {
+            throw TransformationError.modelError(
+                message: "Machine types and arrangement types must be disjoint."
+            )
+        }
         let keyNames = model.machines.map(\.name)
         guard keyNames.count == Set(keyNames).count else {
             throw TransformationError.modelError(message: "Duplicate machine names in arrangement.")
-        }
-        guard !model.machines.isEmpty else {
-            throw TransformationError.modelError(message: "Arrangement must contain at least one machine.")
         }
         let machineTuples: [(MachineInstance, MachineMapping)] = try model.machines
             .map { (reference: LLFSMReference) -> (MachineInstance, MachineMapping) in
@@ -151,7 +174,7 @@ extension Arrangement {
         self = arrangement
     }
 
-    // swiftlint:enable function_body_length
+    // swiftlint:enable function_body_length cyclomatic_complexity
 
 }
 
@@ -217,15 +240,16 @@ extension ArrangementMapping {
     /// - Parameter reference: The ``LLFSMReference`` js model to convert.
     /// - Parameter basePath: The path of the directory containing the arrangement folder.
     @inlinable
-    init(reference: ArrangementReference, basePath: URL? = nil) throws {
-        let url = URL(fileURLWithPath: reference.path, isDirectory: true, relativeTo: basePath)
-            .appendingPathComponent("model.json", isDirectory: false)
+    init(reference: ArrangementReference, basePath: URL) throws {
+        let arrangementURL = URL(fileURLWithPath: reference.path, isDirectory: true, relativeTo: basePath)
+            .standardizedFileURL
+        let url = arrangementURL.appendingPathComponent("model.json", isDirectory: false)
         let mappings: [VHDLMachines.VariableMapping] = try reference.mappings.map {
             try VHDLMachines.VariableMapping(mapping: $0)
         }
         let data = try Data(contentsOf: url)
         let arrangementModel = try JSONDecoder().decode(ArrangementModel.self, from: data)
-        let arrangement = try Arrangement(model: arrangementModel)
+        let arrangement = try Arrangement(model: arrangementModel, arrangement: arrangementURL)
         guard let mapping = ArrangementMapping(arrangement: arrangement, with: mappings) else {
             throw TransformationError.parseError(message: "Invalid arrangement mapping in arrangement.")
         }
@@ -254,4 +278,118 @@ extension VHDLMachines.VariableMapping {
         self.init(source: source, destination: destination)
     }
 
+}
+
+/// Add helpers.
+extension ArrangementModel {
+    /// Find all arrangement types in the arrangement, including those in nested arrangements.
+    @inlinable
+    func arrangementTypes(basePath: URL, currentPath: URL? = nil) throws -> Set<VariableName> {
+        let myType: VariableName?
+        if let currentPath {
+            guard currentPath.isValidEntity(suffix: ".arrangement"),
+                let type = VariableName(
+                    rawValue: String(currentPath.lastPathComponent.dropLast(".arrangement".count))
+                )
+            else {
+                throw TransformationError.modelError(
+                    message: "Invalid sub-arrangement found in arrangement: \(currentPath.lastPathComponent)"
+                )
+            }
+            myType = type
+        } else {
+            myType = nil
+        }
+        guard !self.arrangements.isEmpty else {
+            guard let myType else {
+                return []
+            }
+            return [myType]
+        }
+        let arrangementPaths = self.arrangements.map {
+            URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath).standardizedFileURL
+        }
+        guard arrangementPaths.allSatisfy({ $0.isValidEntity(suffix: ".arrangement") }) else {
+            let invalidPaths = arrangementPaths.filter { !$0.isValidEntity(suffix: ".arrangement") }
+            throw TransformationError.modelError(
+                message: "Invalid sub-arrangements found in arrangement:\n    "
+                    + "\(invalidPaths.map(\.path).joined(separator: "\n    "))."
+            )
+        }
+        let decoder = JSONDecoder()
+        let models = try arrangementPaths.map {
+            let model = $0.appendingPathComponent("model.json", isDirectory: false)
+            let data = try Data(contentsOf: model)
+            return ($0, try decoder.decode(ArrangementModel.self, from: data))
+        }
+        let arrangementTypes = try models.flatMap {
+            try $1.arrangementTypes(
+                basePath: $0.deletingLastPathComponent().standardizedFileURL,
+                currentPath: $0
+            )
+        }
+        guard let myType else {
+            return Set(arrangementTypes)
+        }
+        return Set(arrangementTypes).union([myType])
+    }
+
+    /// Find all machine types in the arrangement, including those in nested arrangements.
+    @inlinable
+    func machineTypes(basePath: URL? = nil) throws -> Set<VariableName> {
+        let basePaths = self.machines.map {
+            URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath)
+        }
+        guard basePaths.allSatisfy({ $0.isValidEntity(suffix: ".machine") }) else {
+            let invalidPaths = basePaths.filter { !$0.isValidEntity(suffix: ".machine") }
+            throw TransformationError.modelError(
+                message:
+                    "Invalid machine type found in arrangement:\n    "
+                    + "\(invalidPaths.map(\.path).joined(separator: "\n    "))."
+            )
+        }
+        let baseTypes = try basePaths.map {
+            guard let type = VariableName(rawValue: String($0.lastPathComponent.dropLast(".machine".count)))
+            else {
+                throw TransformationError.modelError(
+                    message: "Invalid machine type found in arrangement: \($0.lastPathComponent)"
+                )
+            }
+            return type
+        }
+        guard !self.arrangements.isEmpty else {
+            return Set(baseTypes)
+        }
+        let arrangementPaths = self.arrangements.map {
+            URL(fileURLWithPath: $0.path, isDirectory: true, relativeTo: basePath)
+        }
+        guard arrangementPaths.allSatisfy({ $0.isValidEntity(suffix: ".arrangement") }) else {
+            let invalidPaths = arrangementPaths.filter { !$0.isValidEntity(suffix: ".arrangement") }
+            throw TransformationError.modelError(
+                message:
+                    "Invalid sub-arrangements found in arrangement:\n    "
+                    + "\(invalidPaths.map(\.path).joined(separator: "\n    "))."
+            )
+        }
+        let decoder = JSONDecoder()
+        let models = try arrangementPaths.map {
+            let model = $0.appendingPathComponent("model.json", isDirectory: false)
+            let data = try Data(contentsOf: model)
+            return ($0.deletingLastPathComponent(), try decoder.decode(ArrangementModel.self, from: data))
+        }
+        let arrangementMachines = try models.flatMap { try $1.machineTypes(basePath: $0) }
+        return Set(baseTypes).union(arrangementMachines)
+    }
+}
+
+/// Add helper for validating LLFSM resource URLs.
+extension URL {
+    /// Whether an entity is a valid LLFSM resource.
+    @inlinable
+    func isValidEntity(suffix: String) -> Bool {
+        let manager = FileManager.default
+        var isDirectory: ObjCBool = false
+        let exists = manager.fileExists(atPath: self.path, isDirectory: &isDirectory)
+        return exists && isDirectory.boolValue && self.lastPathComponent.hasSuffix(suffix)
+    }
 }
